@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-01 (iteracja 6)
+# PROJECT_STATUS — stan na 2027-01-01 (iteracja 7)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -23,9 +23,14 @@
   migracja `002_queues_config.sql` (tabele `queues`, `queue_members`) zaaplikowana do PG;
   weryfikacja ręczna: INSERT `callcenter-queue` + SELECT zwraca poprawny wiersz (member_count=0).
   3 testy jednostkowe (1 przez prawdziwy serwer HTTP z fetch), 2 przez kontroler z fake pool.
+- Etap 2 (REST reports, iteracja 7): GET /api/v1/reports/queues —
+  `reports-query-service.ts` (agregacja answered/abandoned/other przez COUNT FILTER, filtry queue/from/to/outcome),
+  `reports-controller.ts` (transport-only), routing w `server.ts`;
+  migracja `003_queue_call_reports.sql` zaaplikowana do PG; weryfikacja ręczna: INSERT 3 wierszy + SELECT zwraca
+  poprawne agregaty (answered=1, abandoned=1, other=1, total=3). 4 testy (1 przez prawdziwy serwer HTTP z fetch).
 
 ## W toku
-- Etap 2: raporty koleje (statystyki app_queue: calls/abandoned/answered) + Socket.IO stan połączeń.
+- Etap 2: Socket.IO stan połączeń w czasie rzeczywistym.
 
 ## Oczekujące (kolejne kroki)
 - Socket.IO: stan połączeń w czasie rzeczywistym.

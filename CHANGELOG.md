@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- Etap 2 (REST, iteracja 7): GET /api/v1/reports/queues — `reports-query-service.ts`
+  (agregacja answered/abandoned/other przez COUNT(*) FILTER, filtry queue/from/to/outcome),
+  `reports-controller.ts` (transport-only), routing w `server.ts`; migracja `003_queue_call_reports.sql`
+  zaaplikowana do PG; weryfikacja ręczna INSERT 3 wierszy + SELECT (answered=1, abandoned=1, other=1, total=3).
+  4 testy (1 przez prawdziwy serwer HTTP z fetch).
 - Etap 2 (REST, iteracja 6): GET /api/v1/queues — `queues-query-service.ts` (filtry name ILIKE / strategy),
   `queues-controller.ts` (transport-only), routing w `server.ts`; migracja `002_queues_config.sql`
   (tabele `queues`, `queue_members`) zaaplikowana do PG; weryfikacja ręczna INSERT/SELECT na prawdziwej bazie.

@@ -33,3 +33,23 @@ export const eventDtoSchema = z.object({
 });
 
 export type EventDto = z.infer<typeof eventDtoSchema>;
+
+export const reportsQuerySchema = z.object({
+  queue: z.string().min(1).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+  outcome: z.enum(['answered', 'abandoned', 'other']).optional(),
+});
+
+export type ReportsQuery = z.infer<typeof reportsQuerySchema>;
+
+export const queueReportRowSchema = z.object({
+  queueId: z.number().int().positive(),
+  queueName: z.string(),
+  answered: z.number().int().min(0),
+  abandoned: z.number().int().min(0),
+  other: z.number().int().min(0),
+  total: z.number().int().min(0),
+});
+
+export type QueueReportRow = z.infer<typeof queueReportRowSchema>;

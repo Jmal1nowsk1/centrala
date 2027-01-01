@@ -2,6 +2,7 @@ import http from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { EventsController } from './events-controller.js';
 import type { QueuesController } from './queues-controller.js';
+import type { ReportsController } from './reports-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -10,6 +11,7 @@ export class RestServer {
   constructor(
     private readonly controller: EventsController,
     private readonly queuesController?: QueuesController,
+    private readonly reportsController?: ReportsController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -31,6 +33,10 @@ export class RestServer {
     }
     if (this.queuesController && url.pathname === '/api/v1/queues' && req.method === 'GET') {
       await this.queuesController.list(req, res);
+      return;
+    }
+    if (this.reportsController && url.pathname === '/api/v1/reports/queues' && req.method === 'GET') {
+      await this.reportsController.list(req, res);
       return;
     }
     res.writeHead(404, { 'Content-Type': 'application/json' });
