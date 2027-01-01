@@ -1,0 +1,19 @@
+# Changelog
+
+## [Unreleased]
+### Added
+- Etap 0: struktura katalogów monorepo, README.md, AGENTS.md, git init (lokalny commit `5be2c3e`).
+- Etap 1 (konfiguracja): PJSIP endpoints 101/102 (`infrastructure/asterisk/pjsip.conf`),
+  dialplan 500=echo / 600=queue / 101,102=direct (`extensions.conf`),
+  queue `callcenter-queue` ringall (`queues.conf`),
+  Dockerfile budujący Asterisk 22.8.2 ze źródła GitHub (obraz Docker Hub offline),
+  docker-compose.yml (asterisk + postgres + redis).
+- Etap 1 (runtime, iteracja 3): obraz `centrala/asterisk:22.8.2` zbudowany i uruchomiony (`cc-asterisk`);
+  dialplan 500/600/101/102 zweryfikowany; echo 500 testowany przez dialplan;
+  test SIP end-to-end sipp→Asterisk (INVITE → 180/183 → 200 → ACK → BYE → 200) dla 500 i 600;
+  scenariusz sipp `tests/sipp/uac_basic.xml` (bez `[auto_media_port]`, recv 180 obowiązkowy, BYE w CDATA).
+
+### Notes
+- Sipp 3.7.2 nie rozpoznaje `[auto_media_port]`; scenariusze XML pisane ręcznie go nie używają.
+- `queues.conf` emituje łagodny warning o nieznanych słowach kluczowych — działanie OK.
+- Brak testów jednostkowych jeszcze (Etap 2+).

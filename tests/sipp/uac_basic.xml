@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE scenarios PUBLIC "-//SIPp//DTD SIPp test case//EN" "http://www.sipgate.com/dtds/sipp-testcase.dtd">
+<scenario>
+  <send>
+    <![CDATA[
+      INVITE sip:500@[local_ip] SIP/2.0
+      Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bK-[call_id]3
+      From: sipp <sip:sipp@[local_ip]>;tag=[call_number]
+      To: <sip:500@[local_ip]>
+      Call-ID: [call_id]
+      CSeq: 1 INVITE
+      Contact: <sip:sipp@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      Subject: PBX-Verify
+      Content-Length: 0
+    ]]>
+  </send>
+
+  <recv response="180" optional="true"/>
+  <recv response="200"/>
+
+  <send>
+    <![CDATA[
+      ACK sip:500@[local_ip] SIP/2.0
+      Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bK-[call_id]3
+      From: sipp <sip:sipp@[local_ip]>;tag=[call_number]
+      To: <sip:500@[local_ip]>
+      Call-ID: [call_id]
+      CSeq: 1 ACK
+      Content-Length: 0
+    ]]>
+  </send>
+
+  <pause milliseconds="1500"/>
+  <send>
+    <![CDATA[
+      BYE sip:500@[local_ip] SIP/2.0
+      Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bK-[call_id]3
+      From: sipp <sip:sipp@[local_ip]>;tag=[call_number]
+      To: <sip:500@[local_ip]>
+      Call-ID: [call_id]
+      CSeq: 2 BYE
+    ]]>
+  </send>
+</scenario>

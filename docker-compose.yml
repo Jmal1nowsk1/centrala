@@ -1,0 +1,35 @@
+# Etap 1: Asterisk + PostgreSQL/Redis. Frontend/worker-y dodawane w kolejnych etapach.
+services:
+  asterisk:
+    build:
+      context: .
+      dockerfile: infrastructure/asterisk/Dockerfile
+    image: centrala/asterisk:22.8.2
+    container_name: cc-asterisk
+    network_mode: host
+    volumes:
+      - ./infrastructure/asterisk/pjsip.conf:/etc/asterisk/pjsip.conf:ro
+      - ./infrastructure/asterisk/extensions.conf:/etc/asterisk/extensions.conf:ro
+      - ./infrastructure/asterisk/queues.conf:/etc/asterisk/queues.conf:ro
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: centrala
+      POSTGRES_USER: centrala
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
