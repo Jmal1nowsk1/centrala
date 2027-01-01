@@ -31,7 +31,8 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
   - [x] Testy jednostkowe parsera + klienta (fake AMI server) — 8/8 zielone
   - [x] Weryfikacja end-to-end przez docker exec (login AMI accepted); z hosta skrypt `infrastructure/scripts/run-ami-integration.sh` zwraca SKIP (sieć sandboxa blokuje 5038) — nie zaliczane jako fail
 - [x] REST: GET /api/v1/events (filtry event/channel/from/to/limit, walidacja zod) — 4 testy HTTP jednostkowe zielone
-- [ ] REST: endpointy koleje/raporty; Socket.IO: stan połączeń w czasie rzeczywistym
+- [x] REST: GET /api/v1/queues (filtry name/strategy, kontroler transport-only, migracja 002 `queues`/`queue_members`) — 3 testy (1 przez prawdziwy serwer HTTP)
+- [ ] REST: raporty kolejek (statystyki calls/abandoned z app_queue)
 - [ ] Socket.IO: stan połączeń w czasie rzeczywistym
 
 ### Etap 3 — Frontend (panel agenta/kierownika) ⏳

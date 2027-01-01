@@ -17,6 +17,13 @@ export const listEventsQuerySchema = z.object({
 
 export type ListEventsQuery = z.infer<typeof listEventsQuerySchema>;
 
+export const listQueuesQuerySchema = z.object({
+  name: z.string().min(1).optional(),
+  strategy: z.enum(['ringall', 'ringallv2', 'leastrecent', 'fewestcalls', 'random', 'rrmemory', 'linear', 'rt', 'rrmedic', 'wakeup', 'roundrobin', 'custom', 'leastuptime', 'rdroid']).optional(),
+});
+
+export type ListQueuesQuery = z.infer<typeof listQueuesQuerySchema>;
+
 export const eventDtoSchema = z.object({
   id: z.number().int().positive(),
   event: z.string(),

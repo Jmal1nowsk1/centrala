@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 ### Added
+- Etap 2 (REST, iteracja 6): GET /api/v1/queues — `queues-query-service.ts` (filtry name ILIKE / strategy),
+  `queues-controller.ts` (transport-only), routing w `server.ts`; migracja `002_queues_config.sql`
+  (tabele `queues`, `queue_members`) zaaplikowana do PG; weryfikacja ręczna INSERT/SELECT na prawdziwej bazie.
+  3 testy (1 przez prawdziwy serwer HTTP z fetch).
 - Etap 2 (REST): warstwa HTTP `apps/backend/src/rest/` — walidacja zod (`validation.ts`),
   logika zapytań (`events-query-service.ts`), kontroler = tylko transport (`events-controller.ts`),
   serwer HTTP (`server.ts`, GET /api/v1/events). 4 testy jednostkowe (fake PG pool),
