@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-01 (iteracja 7)
+# PROJECT_STATUS — stan na 2027-01-01 (iteracja 8)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -28,12 +28,18 @@
   `reports-controller.ts` (transport-only), routing w `server.ts`;
   migracja `003_queue_call_reports.sql` zaaplikowana do PG; weryfikacja ręczna: INSERT 3 wierszy + SELECT zwraca
   poprawne agregaty (answered=1, abandoned=1, other=1, total=3). 4 testy (1 przez prawdziwy serwer HTTP z fetch).
+- Etap 2 (Socket.IO, iteracja 8): stan połączeń w czasie rzeczywistym — `src/realtime/`
+  (`call-state.ts` — czysta normalizacja zdarzeń AMI do kontraktu `CallStateEvent`,
+  `realtime-service.ts` — pub/sub z odkupowaniem subskrypcji, `socket-io-gateway.ts` — transport tylko).
+  4 testy (1 przez prawdziwy serwer Socket.IO na localhost z socket.io-client).
+  Migracja 001 naprawiona (inline UNIQUE z wyrażeniem → CREATE UNIQUE INDEX) i zaaplikowana do działającej bazy.
+  End-to-end z żywym AMI: SKIP (sieć sandboxa blokuje 5038) — nie zaliczone.
 
 ## W toku
-- Etap 2: Socket.IO stan połączeń w czasie rzeczywistym.
+- nic w toku — Etap 2 (backend) zakończony; dalej Etap 3 (frontend) zgodnie z ROADMAP.
 
 ## Oczekujące (kolejne kroki)
-- Socket.IO: stan połączeń w czasie rzeczywistym.
+- Etap 3: frontend (panel agenta/kierownika) — konsolument `call-state` przez Socket.IO.
 - Rejestracja softphone'ów (PJSIP 101/102) i test połączenia 101→102 (wymaga klienta SIP z auth).
 - Weryfikacja RTP (audio dwukierunkowe) — wymaga klienta SIP; osobny test.
 - Backend NestJS, frontend, workers — nie zaczęte.

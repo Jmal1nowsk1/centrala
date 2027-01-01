@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Etap 2 (Socket.IO, iteracja 8): stan połączeń w czasie rzeczywistym — `src/realtime/`
+  (`call-state.ts` — czysta normalizacja zdarzeń AMI do kontraktu `CallStateEvent`,
+  `realtime-service.ts` — pub/sub z odkupowaniem subskrypcji, `socket-io-gateway.ts` — transport tylko).
+  4 testy (1 przez prawdziwy serwer Socket.IO na localhost z socket.io-client).
+  Weryfikacja end-to-end z żywym AMI: SKIP (sieć sandboxa blokuje 5038) — nie zaliczone.
+- Migracja `001_asterisk_events.sql`: inline `UNIQUE (event, COALESCE(unique_id, ''))` był błędem składni
+  Postgresa — przeniesione na `CREATE UNIQUE INDEX`; migracja zaaplikowana do działającej bazy (tabela `asterisk_events` utworzona).
 - Etap 2 (REST, iteracja 7): GET /api/v1/reports/queues — `reports-query-service.ts`
   (agregacja answered/abandoned/other przez COUNT(*) FILTER, filtry queue/from/to/outcome),
   `reports-controller.ts` (transport-only), routing w `server.ts`; migracja `003_queue_call_reports.sql`

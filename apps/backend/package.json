@@ -9,10 +9,12 @@
     "test:integration": "bash ../infrastructure/scripts/run-ami-integration.sh"
   },
   "dependencies": {
+    "socket.io": "^4.8.4",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "socket.io-client": "^4.8.4",
     "typescript": "^5.6.3"
   }
 }

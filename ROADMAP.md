@@ -35,7 +35,10 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
 - [x] REST: raporty kolejek `GET /api/v1/reports/queues` (agregacja answered/abandoned/other,
       filtry queue/from/to/outcome; migracja `003_queue_call_reports.sql`) — 4 testy (1 przez prawdziwy serwer HTTP),
       weryfikacja na prawdziwym PG: INSERT + SELECT zwraca poprawne agregaty
-- [ ] Socket.IO: stan połączeń w czasie rzeczywistym
+- [x] Socket.IO: stan połączeń w czasie rzeczywistym (`src/realtime/`: `call-state.ts` — czysta
+      normalizacja zdarzeń AMI do kontraktu `CallStateEvent`, `realtime-service.ts` — pub/sub z
+      odkupowaniem subskrypcji, `socket-io-gateway.ts` — transport tylko; 4 testy, w tym przez
+      prawdziwego servera Socket.IO na localhost; end-to-end z żywym AMI: SKIP — sieć sandboxa blokuje 5038)
 
 ### Etap 3 — Frontend (panel agenta/kierownika) ⏳
 ### Etap 4 — agent workers + BullMQ (raporty, webhooki CRM) ⏳
