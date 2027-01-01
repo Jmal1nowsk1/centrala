@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-01 (iteracja 8)
+# PROJECT_STATUS — stan na 2027-01-01 (iteracja 9)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -36,13 +36,18 @@
   End-to-end z żywym AMI: SKIP (sieć sandboxa blokuje 5038) — nie zaliczone.
 
 ## W toku
-- nic w toku — Etap 2 (backend) zakończony; dalej Etap 3 (frontend) zgodnie z ROADMAP.
+- Etap 3 (frontend, iteracja 9): panel agenta `apps/frontend` — serwer HTTP (transport-only)
+  serwujący HTML renderowany z providera zdarzeń; 4 testy (2 przez prawdziwy serwer HTTP),
+  end-to-end zweryfikowany na prawdziwym PG (HTML zawiera realny DIAL_START). Brak podpięcia
+  do docker-compose (frontend serwowany osobno; compose = Asterisk/PG/Redis tylko).
 
 ## Oczekujące (kolejne kroki)
-- Etap 3: frontend (panel agenta/kierownika) — konsolument `call-state` przez Socket.IO.
+- Etap 3: live updates panelu agenta przez Socket.IO (backend `call-state` → klient);
+  frontend Renderowany server-side, klient nasłuchuje `call-state` i dokleja wiersze.
 - Rejestracja softphone'ów (PJSIP 101/102) i test połączenia 101→102 (wymaga klienta SIP z auth).
 - Weryfikacja RTP (audio dwukierunkowe) — wymaga klienta SIP; osobny test.
-- Backend NestJS, frontend, workers — nie zaczęte.
+- Backend NestJS (REST + Socket.IO) — zrobione (Etap 2); frontend: panel agenta zrobiony (Etap 3, iteracja 9),
+  dalsza część (kierownik) nie zaczęta; workers BullMQ — nie zaczęte.
 
 ## Znane ograniczenia środowiska
 - Docker Hub pull obrazów beyond-library zwraca pull access denied → Asterisk budowany ze źródła (GitHub archive).

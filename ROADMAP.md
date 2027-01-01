@@ -40,7 +40,11 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
       odkupowaniem subskrypcji, `socket-io-gateway.ts` — transport tylko; 4 testy, w tym przez
       prawdziwego servera Socket.IO na localhost; end-to-end z żywym AMI: SKIP — sieć sandboxa blokuje 5038)
 
-### Etap 3 — Frontend (panel agenta/kierownika) ⏳
+### Etap 3 — Frontend (panel agenta/kierownika) 🔄
+- [x] Panel agenta: `apps/frontend` — serwer HTTP (tylko transport) serwujący HTML
+      (`renderAgentPanel`), provider zdarzeń wstrzykiwany (czysta funkcja renderu, testowalna);
+      4 testy (render + 2 przez prawdziwy serwer HTTP), end-to-end zweryfikowany na prawdziwym PG
+      (render HTML zawiera faktyczne zdarzenie DIAL_START z `asterisk_events`)
 ### Etap 4 — agent workers + BullMQ (raporty, webhooki CRM) ⏳
 ### Etap 5 — Monitoring (Prometheus/Grafana/Loki) + testy SIPp/end-to-end ⏳
 

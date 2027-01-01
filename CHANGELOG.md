@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 ### Added
+- Etap 3 (frontend, iteracja 9): panel agenta `apps/frontend` — `src/page.ts` (render HTML, escapowanie),
+  `src/server.ts` (transport-only), `src/types.ts` (kontrakt `CallStateEvent`);
+  4 testy (render + 2 przez prawdziwy serwer HTTP), end-to-end zweryfikowany na prawdziwym PG.
 - Etap 2 (Socket.IO, iteracja 8): stan połączeń w czasie rzeczywistym — `src/realtime/`
   (`call-state.ts` — czysta normalizacja zdarzeń AMI do kontraktu `CallStateEvent`,
   `realtime-service.ts` — pub/sub z odkupowaniem subskrypcji, `socket-io-gateway.ts` — transport tylko).
