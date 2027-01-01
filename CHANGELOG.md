@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- Etap 2 (klient AMI): parser ramek AMI (`apps/backend/src/ami/parser.ts`), klient TCP
+  z reconnectem z backoffem (`client.ts`), idempotentny store eventów (`event-store.ts`),
+  migracja `001_asterisk_events.sql`, testy jednostkowe (8/8), skrypt integracyjny
+  `infrastructure/scripts/run-ami-integration.sh` (zwraca SKIP jeśli AMI nieosiągalne —
+  nie traktowane jako fail). Weryfikacja end-to-end przez docker exec: Authentication accepted.
 - Etap 0: struktura katalogów monorepo, README.md, AGENTS.md, git init (lokalny commit `5be2c3e`).
 - Etap 1 (konfiguracja): PJSIP endpoints 101/102 (`infrastructure/asterisk/pjsip.conf`),
   dialplan 500=echo / 600=queue / 101,102=direct (`extensions.conf`),

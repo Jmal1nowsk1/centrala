@@ -11,6 +11,7 @@ services:
       - ./infrastructure/asterisk/pjsip.conf:/etc/asterisk/pjsip.conf:ro
       - ./infrastructure/asterisk/extensions.conf:/etc/asterisk/extensions.conf:ro
       - ./infrastructure/asterisk/queues.conf:/etc/asterisk/queues.conf:ro
+      - ./infrastructure/asterisk/manager.conf:/etc/asterisk/manager.conf:ro
     restart: unless-stopped
 
   postgres:

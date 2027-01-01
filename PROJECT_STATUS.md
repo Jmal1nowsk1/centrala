@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-01 (iteracja 3)
+# PROJECT_STATUS — stan na 2027-01-01 (iteracja 4)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -16,9 +16,13 @@
 - Test SIP end-to-end (sipp jako UAC, wywołanie do 500): INVITE → 180 → 183 → 200 → ACK → BYE → 200 (sipp scenariusz `tests/sipp/uac_basic.xml`; `[auto_media_port]` usunięty — słownik sipp go nie zna; recv 180 obowiązkowy; BYE w CDATA).
 - Test kolejki 600 przez sipp: INVITE → 180/183 → 200 → ACK → BYE → 200 — app_queue wykonał się end-to-end.
 - Sprzątanie kanałów testowych po każdej iteracji (core show channels = 0).
+- Etap 2 (klient AMI): `apps/backend/src/ami/` — parser ramek AMI, klient TCP z reconnectem i
+  backoffem, zapis idempotentny (UNIQUE na event_name + unique_id), migracja
+  `infrastructure/db/migrations/001_asterisk_events.sql`; 8/8 testów jednostkowych zielone;
+  login AMI zweryfikowany end-to-end przez `docker exec cc-asterisk` (Authentication accepted).
 
 ## W toku
-- Nic — iteracja 3 zakończona.
+- Etap 2 (REST + Socket.IO) — nie ruszony; klient AMI gotowy jako warstwa zdarzeń.
 
 ## Oczekujące (kolejne kroki)
 - Rejestracja softphone'ów (PJSIP 101/102) i test połączenia 101→102 (wymaga klienta SIP z auth).

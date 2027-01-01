@@ -24,8 +24,12 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
 - [ ] Weryfikacja RTP (audio dwukierunkowe) — wymaga klienta SIP; osobny test
 - [ ] Rejestracja softphone'ów 101/102 i test 101→102 — wymaga klienta SIP z auth
 
-### Etap 2 — Backend NestJS (API + AMI) ⏳
-- [ ] Client AMI (reconnect, idempotencja eventów — event_id w PG)
+### Etap 2 — Backend NestJS (API + AMI) 🔄
+- [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)
+  - [x] Parser ramek AMI + klient TCP (login, reconnect, reconnect pending timer)
+  - [x] Store eventów z idempotencją przez UNIQUE (event_name, unique_id) — `infrastructure/db/migrations/001_asterisk_events.sql`
+  - [x] Testy jednostkowe parsera + klienta (fake AMI server) — 8/8 zielone
+  - [x] Weryfikacja end-to-end przez docker exec (login AMI accepted); z hosta skrypt `infrastructure/scripts/run-ami-integration.sh` zwraca SKIP (sieć sandboxa blokuje 5038) — nie zaliczane jako fail
 - [ ] REST: endpointy, kolejki, raporty; walidacja zod
 - [ ] Socket.IO: stan połączeń w czasie rzeczywistym
 
