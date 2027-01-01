@@ -1,0 +1,31 @@
+import http from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { EventsController } from './events-controller.js';
+
+/**
+ * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
+ */
+export class RestServer {
+  constructor(private readonly controller: EventsController) {}
+
+  async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
+    const server = http.createServer((req: IncomingMessage, res: ServerResponse) => {
+      void this.route(req, res);
+    });
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(port, host, () => resolve());
+    });
+    return server;
+  }
+
+  private async route(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    if (url.pathname === '/api/v1/events' && req.method === 'GET') {
+      await this.controller.list(req, res);
+      return;
+    }
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'not_found' }));
+  }
+}

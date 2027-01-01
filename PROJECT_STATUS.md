@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-01 (iteracja 4)
+# PROJECT_STATUS — stan na 2027-01-01 (iteracja 5)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -20,9 +20,13 @@
   backoffem, zapis idempotentny (UNIQUE na event_name + unique_id), migracja
   `infrastructure/db/migrations/001_asterisk_events.sql`; 8/8 testów jednostkowych zielone;
   login AMI zweryfikowany end-to-end przez `docker exec cc-asterisk` (Authentication accepted).
+- Etap 2 (REST, iteracja 5): warstwa HTTP `apps/backend/src/rest/` — walidacja zod (`validation.ts`),
+  logika zapytań (`events-query-service.ts`, filtry event/channel/from/to/limit), kontroler
+  = tylko transport (`events-controller.ts`), serwer HTTP (`server.ts`, GET /api/v1/events).
+  12/12 testów zielone (w tym 4 REST: walidacja 400, SQL filtry, 2 przez prawdziwy serwer HTTP z fetch).
 
 ## W toku
-- Etap 2 (REST + Socket.IO) — nie ruszony; klient AMI gotowy jako warstwa zdarzeń.
+- Etap 2 (Socket.IO + endpointy koleje/raporty) — nie ruszony; klient AMI i REST /events gotowe.
 
 ## Oczekujące (kolejne kroki)
 - Rejestracja softphone'ów (PJSIP 101/102) i test połączenia 101→102 (wymaga klienta SIP z auth).

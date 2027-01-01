@@ -30,7 +30,8 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
   - [x] Store eventów z idempotencją przez UNIQUE (event_name, unique_id) — `infrastructure/db/migrations/001_asterisk_events.sql`
   - [x] Testy jednostkowe parsera + klienta (fake AMI server) — 8/8 zielone
   - [x] Weryfikacja end-to-end przez docker exec (login AMI accepted); z hosta skrypt `infrastructure/scripts/run-ami-integration.sh` zwraca SKIP (sieć sandboxa blokuje 5038) — nie zaliczane jako fail
-- [ ] REST: endpointy, kolejki, raporty; walidacja zod
+- [x] REST: GET /api/v1/events (filtry event/channel/from/to/limit, walidacja zod) — 4 testy HTTP jednostkowe zielone
+- [ ] REST: endpointy koleje/raporty; Socket.IO: stan połączeń w czasie rzeczywistym
 - [ ] Socket.IO: stan połączeń w czasie rzeczywistym
 
 ### Etap 3 — Frontend (panel agenta/kierownika) ⏳

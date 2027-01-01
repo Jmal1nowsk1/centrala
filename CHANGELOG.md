@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- Etap 2 (REST): warstwa HTTP `apps/backend/src/rest/` — walidacja zod (`validation.ts`),
+  logika zapytań (`events-query-service.ts`), kontroler = tylko transport (`events-controller.ts`),
+  serwer HTTP (`server.ts`, GET /api/v1/events). 4 testy jednostkowe (fake PG pool),
+  w tym 2 przez prawdziwy serwer HTTP (fetch). Weryfikacja end-to-end z prawdziwym
+  Asteriskiem: SKIP (sieć sandboxa blokuje 5038) — nie zaliczone.
 - Etap 2 (klient AMI): parser ramek AMI (`apps/backend/src/ami/parser.ts`), klient TCP
   z reconnectem z backoffem (`client.ts`), idempotentny store eventów (`event-store.ts`),
   migracja `001_asterisk_events.sql`, testy jednostkowe (8/8), skrypt integracyjny
