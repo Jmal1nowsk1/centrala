@@ -16,7 +16,7 @@ export class RestServer {
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
     const server = http.createServer((req: IncomingMessage, res: ServerResponse) => {
-      void this.route(req, res);
+      void this.handle(req, res);
     });
     await new Promise<void>((resolve, reject) => {
       server.once('error', reject);
@@ -25,7 +25,11 @@ export class RestServer {
     return server;
   }
 
-  private async route(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  /**
+   * Punkt wejścia trasowania (publiczne, by composition root mógł Delegować REST
+   * do swojego serwera HTTP zamiast odpalać osobny RestServer).
+   */
+  async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://localhost');
     if (url.pathname === '/api/v1/events' && req.method === 'GET') {
       await this.controller.list(req, res);

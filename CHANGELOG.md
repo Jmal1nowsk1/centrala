@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 ### Added
+- Kompozycja aplikacji (composition root) `apps/backend/src/app/`:
+  - `config.ts` — walidacja konfiguracji (zod): AMI host/port/user/secret, porty panelu/REST, opcjonalny `databaseUrl`.
+  - `application.ts` — jeden serwer HTTP: `/` = panel agenta, `/api/v1/*` = REST, `/socket.io/socket.io.js` = bundle klienta.
+    Potok zdarzeń AmiClient → (idempotentny zapis PG, ON CONFLICT DO NOTHING) → RealtimeService → Socket.IO `call-state`;
+    wyjątki zapisu/renderu są gaszone, więc awaria bazy/frontend NIGDY nie przerywa rozmów (AGENTS.md).
+  - `panel.ts` — serwerowy render HTML panelu (identyczny kontrakt `#call-events`/`#live-status` jak apps/frontend).
+  - `RestServer.route` → publiczne `handle`, aby kompozycja mogła delegować REST do swojego serwera.
+  - Testy integracyjne `tests/app-application.test.ts` (2): start serwuje panel + REST + bundle; stop() idempotentny.
 - Etap 3 (frontend, iteracja 9): panel agenta `apps/frontend` — `src/page.ts` (render HTML, escapowanie),
   `src/server.ts` (transport-only), `src/types.ts` (kontrakt `CallStateEvent`);
   4 testy (render + 2 przez prawdziwy serwer HTTP), end-to-end zweryfikowany na prawdziwym PG.

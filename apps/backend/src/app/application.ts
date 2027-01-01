@@ -1,0 +1,192 @@
+import http from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Pool } from 'pg';
+
+import { AmiClient } from '../ami/client.js';
+import { AmiEventStore } from '../ami/event-store.js';
+import { RealtimeService } from '../realtime/realtime-service.js';
+import { SocketIoGateway } from '../realtime/socket-io-gateway.js';
+import { EventsController } from '../rest/events-controller.js';
+import { EventsQueryService } from '../rest/events-query-service.js';
+import { QueuesController } from '../rest/queues-controller.js';
+import { QueuesQueryService } from '../rest/queues-query-service.js';
+import { ReportsController } from '../rest/reports-controller.js';
+import { ReportsQueryService } from '../rest/reports-query-service.js';
+import { RestServer } from '../rest/server.js';
+import type { CallStateEvent } from '../realtime/call-state.js';
+import { renderPanelPage } from './panel.js';
+import type { AppConfig } from './config.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Znajduje bundle klienta socket.io, idąc w górę drzewa katalogów, aż trafi na `apps/frontend/public/socket.io.js`.
+ * Działa jednakowo dla źródła (src/app) i dla kompilatu (dist/src/app), więc ścieżka względna nigdy się nie rozjedzie.
+ */
+function resolveSocketIoBundle(): string | null {
+  let dir = here;
+  for (let i = 0; i < 6; i += 1) {
+    const candidate = path.join(dir, 'apps', 'frontend', 'public', 'socket.io.js');
+    if (existsSync(candidate)) return candidate;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return null;
+}
+
+/** Minimalny kontrakt puli PG (strukturalnie zgodny z pg.Pool) — bez zależności w kodzie domenowym. */
+interface PgLikePool {
+  query(sql: string, params: unknown[]): Promise<{ rows: Record<string, unknown>[]; rowCount: number | null }>;
+  end(): Promise<void>;
+}
+
+/** Pula zwracająca puste wyniki, gdy baza nie jest skonfigurowana (degradacja bez przerywania rozmów). */
+const EMPTY_POOL: PgLikePool = {
+  query: async () => ({ rows: [], rowCount: 0 }),
+  end: async () => {},
+};
+
+/**
+ * Kompozycja aplikacji (composition root).
+ *
+ * Jedyne źródło prawdy o zdarzeniach: AmiClient → (idempotentny zapis do PG) → RealtimeService → Socket.IO `call-state`.
+ * Zgodnie z AGENTS.md każda warstwa jest odizolowana błędami: awaria zapisu do bazy, renderu HTTP
+ * ani frontendu NIGDY nie przerywa trwających rozmów (telephony żyje w Asterisku, nie w Node).
+ */
+export class Application {
+  private readonly ami: AmiClient;
+  private readonly store: AmiEventStore | null;
+  private readonly pool: PgLikePool | null;
+  private readonly rest: RestServer;
+  private readonly realtime = new RealtimeService();
+  private readonly gateway = new SocketIoGateway(this.realtime);
+  private httpServer: http.Server | null = null;
+
+  constructor(config: AppConfig) {
+    // Pula PG tworzona tylko gdy konfiguracja wskazuje bazę; błąd tworzenia = degradacja, nie awaria.
+    this.pool = config.databaseUrl === undefined ? null : Application.tryCreatePool(config.databaseUrl);
+    this.store = this.pool === null ? null : new AmiEventStore(this.pool);
+
+    this.ami = new AmiClient({
+      host: config.amiHost,
+      port: config.amiPort,
+      username: config.amiUsername,
+      secret: config.amiSecret,
+    });
+
+    // Potok zdarzeń: zapis do PG jest idempotentny (ON CONFLICT DO NOTHING); wyjątki są gaszone,
+    // żeby awaria zapisu nigdy nie przeniosła się na trwającą rozmowę w Asterisku.
+    this.ami.onEvent((record) => {
+      if (this.store !== null) void this.store.save(record).catch(() => undefined);
+      try {
+        this.realtime.publish(record);
+      } catch {
+        // Rozgłoszenie jest transportem; jego awaria nie może przerwać rozmów (AGENTS.md).
+      }
+    });
+
+    // Kontrolery REST: gdy baza nie jest skonfigurowana, zwracają puste wyniki (degradacja), nie błąd 500.
+    const queryPool = this.pool ?? EMPTY_POOL;
+    this.rest = new RestServer(
+      new EventsController(new EventsQueryService(queryPool)),
+      new QueuesController(new QueuesQueryService(queryPool)),
+      new ReportsController(new ReportsQueryService(queryPool)),
+    );
+  }
+
+  private static tryCreatePool(connectionString: string): PgLikePool {
+    try {
+      return new Pool({ connectionString });
+    } catch {
+      return EMPTY_POOL;
+    }
+  }
+
+  async start(): Promise<http.Server> {
+    const server = http.createServer((req: IncomingMessage, res: ServerResponse) => {
+      void this.route(req, res).catch(() => {
+        // Awaria trasowania/renderu nie przerywa rozmów; klient dostaje 500 i koniec.
+        if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'internal_error' }));
+      });
+    });
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    this.httpServer = server;
+    this.gateway.attach(server);
+    this.ami.connect();
+    return server;
+  }
+
+  async stop(): Promise<void> {
+    this.ami.close();
+    await this.gateway.close();
+    if (this.pool !== null) await this.pool.end().catch(() => undefined);
+    await new Promise<void>((resolve) => {
+      if (this.httpServer !== null) this.httpServer.close(() => resolve());
+      else resolve();
+    });
+    this.httpServer = null;
+  }
+
+  private async route(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    if (url.pathname === '/' && req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(renderPanelPage(await this.recentEvents()));
+      return;
+    }
+    if (url.pathname === '/socket.io/socket.io.js' && req.method === 'GET') {
+      const bundlePath = resolveSocketIoBundle();
+      if (bundlePath === null) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'not_found' }));
+        return;
+      }
+      try {
+        const bundle = await readFile(bundlePath, 'utf8');
+        res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+        res.end(bundle);
+      } catch {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'not_found' }));
+      }
+      return;
+    }
+    if (url.pathname.startsWith('/api/v1/')) {
+      await this.rest.handle(req, res);
+      return;
+    }
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'not_found' }));
+  }
+
+  /** Początkowa historia widoku panelu: ostatnie zdarzenia z PG, jeśli baza jest skonfigurowana. */
+  private async recentEvents(): Promise<CallStateEvent[]> {
+    if (this.pool === null) return [];
+    try {
+      const result = await this.pool.query(
+        `SELECT event, headers->>'Channel' AS channel, headers->>'Caller' AS caller,
+                headers->>'UniqueId' AS unique_id, received_at
+         FROM asterisk_events ORDER BY received_at DESC LIMIT 20`,
+        [],
+      );
+      return result.rows.map((row) => ({
+        event: String(row.event),
+        channel: row.channel == null ? null : String(row.channel),
+        caller: row.caller == null ? null : String(row.caller),
+        uniqueId: row.unique_id == null ? null : String(row.unique_id),
+        at: row.received_at instanceof Date ? row.received_at.toISOString() : String(row.received_at),
+      }));
+    } catch {
+      return [];
+    }
+  }
+}

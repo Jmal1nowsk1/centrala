@@ -1,0 +1,30 @@
+import { z } from 'zod';
+
+/**
+ * Konfiguracja aplikacji z zmiennych środowiskowych (zod na granicy — AGENTS.md).
+ * Wartości domyślne zgodne z docker-compose (AMIs via 5038, panel na 3000, REST na 3001).
+ */
+export const appConfigSchema = z.object({
+  amiHost: z.string().min(1),
+  amiPort: z.coerce.number().int().positive(),
+  amiUsername: z.string().min(1),
+  amiSecret: z.string().min(1),
+  panelPort: z.coerce.number().int().positive(),
+  restPort: z.coerce.number().int().positive(),
+  /** Opcjonalny connectionString Postgresa; brak = pominięcie persystencji (rozmowy nie przerywamy). */
+  databaseUrl: z.string().min(1).optional(),
+});
+
+export type AppConfig = z.infer<typeof appConfigSchema>;
+
+export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
+  return appConfigSchema.parse({
+    amiHost: env.AMI_HOST ?? '127.0.0.1',
+    amiPort: env.AMI_PORT ?? 5038,
+    amiUsername: env.AMI_USERNAME ?? 'backend',
+    amiSecret: env.AMI_SECRET ?? 'changeme',
+    panelPort: env.PANEL_PORT ?? 3000,
+    restPort: env.REST_PORT ?? 3001,
+    databaseUrl: env.DATABASE_URL,
+  });
+}

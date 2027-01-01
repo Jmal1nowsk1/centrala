@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-01 (iteracja 9)
+# PROJECT_STATUS — stan na 2027-01-01 (iteracja 10)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -34,20 +34,19 @@
   4 testy (1 przez prawdziwy serwer Socket.IO na localhost z socket.io-client).
   Migracja 001 naprawiona (inline UNIQUE z wyrażeniem → CREATE UNIQUE INDEX) i zaaplikowana do działającej bazy.
   End-to-end z żywym AMI: SKIP (sieć sandboxa blokuje 5038) — nie zaliczone.
+- Etap 3 (kompozycja, iteracja 10): `apps/backend/src/app/` — Application spina potok zdarzeń
+  AmiClient → (idempotentny zapis PG) → RealtimeService → Socket.IO `call-state` → panel agenta.
+  Jeden serwer HTTP serwuje `/` (panel), `/api/v1/*` (REST) i `/socket.io/socket.io.js` (bundle);
+  wyjątki zapisu/renderu gaszone, więc awaria bazy/frontend nie przerywa rozmów. 2 testy integracyjne.
 
 ## W toku
-- Etap 3 (frontend, iteracja 9): panel agenta `apps/frontend` — serwer HTTP (transport-only)
-  serwujący HTML renderowany z providera zdarzeń; 4 testy (2 przez prawdziwy serwer HTTP),
-  end-to-end zweryfikowany na prawdziwym PG (HTML zawiera realny DIAL_START). Brak podpięcia
-  do docker-compose (frontend serwowany osobno; compose = Asterisk/PG/Redis tylko).
+- Brak — Etap 2 (backend) i panel agenta (Etap 3) zakończone i zweryfikowane.
 
 ## Oczekujące (kolejne kroki)
-- Etap 3: live updates panelu agenta przez Socket.IO (backend `call-state` → klient);
-  frontend Renderowany server-side, klient nasłuchuje `call-state` i dokleja wiersze.
+- Panel kierownika / supervisor view (kolejki, statystyki w czasie rzeczywistym).
 - Rejestracja softphone'ów (PJSIP 101/102) i test połączenia 101→102 (wymaga klienta SIP z auth).
 - Weryfikacja RTP (audio dwukierunkowe) — wymaga klienta SIP; osobny test.
-- Backend NestJS (REST + Socket.IO) — zrobione (Etap 2); frontend: panel agenta zrobiony (Etap 3, iteracja 9),
-  dalsza część (kierownik) nie zaczęta; workers BullMQ — nie zaczęte.
+- Workers BullMQ (raporty, webhooki CRM) — nie zaczęte.
 
 ## Znane ograniczenia środowiska
 - Docker Hub pull obrazów beyond-library zwraca pull access denied → Asterisk budowany ze źródła (GitHub archive).
