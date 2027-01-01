@@ -10,6 +10,8 @@ import { AmiClient } from '../ami/client.js';
 import { AmiEventStore } from '../ami/event-store.js';
 import { RealtimeService } from '../realtime/realtime-service.js';
 import { SocketIoGateway } from '../realtime/socket-io-gateway.js';
+import { QueueReportWriter } from '../reports/queue-report-writer.js';
+import { deriveQueueReport } from '../reports/queue-report-deriver.js';
 import { EventsController } from '../rest/events-controller.js';
 import { EventsQueryService } from '../rest/events-query-service.js';
 import { QueuesController } from '../rest/queues-controller.js';
@@ -61,6 +63,7 @@ const EMPTY_POOL: PgLikePool = {
 export class Application {
   private readonly ami: AmiClient;
   private readonly store: AmiEventStore | null;
+  private readonly reportWriter: QueueReportWriter | null;
   private readonly pool: PgLikePool | null;
   private readonly rest: RestServer;
   private readonly realtime = new RealtimeService();
@@ -71,6 +74,7 @@ export class Application {
     // Pula PG tworzona tylko gdy konfiguracja wskazuje bazę; błąd tworzenia = degradacja, nie awaria.
     this.pool = config.databaseUrl === undefined ? null : Application.tryCreatePool(config.databaseUrl);
     this.store = this.pool === null ? null : new AmiEventStore(this.pool);
+    this.reportWriter = this.pool === null ? null : new QueueReportWriter(this.pool);
 
     this.ami = new AmiClient({
       host: config.amiHost,
@@ -83,6 +87,11 @@ export class Application {
     // żeby awaria zapisu nigdy nie przeniosła się na trwającą rozmowę w Asterisku.
     this.ami.onEvent((record) => {
       if (this.store !== null) void this.store.save(record).catch(() => undefined);
+      // Etap 4: z DialEnd wyprowadzamy wiersz raportu kolejki (idempotentny — ON CONFLICT DO NOTHING).
+      if (this.reportWriter !== null) {
+        const derived = deriveQueueReport(record);
+        if (derived !== null) void this.reportWriter.write(derived).catch(() => undefined);
+      }
       try {
         this.realtime.publish(record);
       } catch {

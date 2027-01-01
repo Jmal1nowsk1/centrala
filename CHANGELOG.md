@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 ### Added
+- Etap 4 (raporty kolejek, iteracja 11): `apps/backend/src/reports/` —
+  - `queue-report-deriver.ts` — czysta funkcja `DialEnd` → wiersz raportu (answered/abandoned/other);
+    deterministyczna, więc edge-triggered AMI nie tworzy sprzecznych wyników.
+  - `queue-report-writer.ts` — idempotentny zapis do `queue_call_reports` (ON CONFLICT DO NOTHING na kluczu
+    queue_id+source_unique_id); zwraca inserted/duplicate/unknown_queue.
+  - Wpięcie w potok zdarzeń `application.ts`: każdy `DialEnd` próbuje zapisać wiersz raportu; wyjątek gaszony.
+  - Migracja `004_queue_call_reports_source.sql` (kolumna `source_unique_id` + unikalny indeks) — zaaplikowana do PG.
+  - Weryfikacja end-to-end na prawdziwym PG: 3 symulowane DialEnd → poprawne agregaty; powtórka → duplicate.
+  - 10 testów jednostkowych (`queue-report-deriver.test.ts`, `queue-report-writer.test.ts`).
 - Kompozycja aplikacji (composition root) `apps/backend/src/app/`:
   - `config.ts` — walidacja konfiguracji (zod): AMI host/port/user/secret, porty panelu/REST, opcjonalny `databaseUrl`.
   - `application.ts` — jeden serwer HTTP: `/` = panel agenta, `/api/v1/*` = REST, `/socket.io/socket.io.js` = bundle klienta.

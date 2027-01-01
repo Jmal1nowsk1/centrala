@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-01 (iteracja 10)
+# PROJECT_STATUS — stan na 2027-01-01 (iteracja 11)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -38,15 +38,20 @@
   AmiClient → (idempotentny zapis PG) → RealtimeService → Socket.IO `call-state` → panel agenta.
   Jeden serwer HTTP serwuje `/` (panel), `/api/v1/*` (REST) i `/socket.io/socket.io.js` (bundle);
   wyjątki zapisu/renderu gaszone, więc awaria bazy/frontend nie przerywa rozmów. 2 testy integracyjne.
+- Etap 4 (raporty kolejek, iteracja 11): `src/reports/` — `queue-report-deriver.ts` (czysta klasyfikacja DialEnd →
+  answered/abandoned/other) i `queue-report-writer.ts` (idempotentny INSERT do `queue_call_reports`,
+  ON CONFLICT DO NOTHING na kluczu queue_id+source_unique_id). Wpięte w potok zdarzeń `application.ts`.
+  Migracja `004_queue_call_reports_source.sql` zaaplikowana do PG. Weryfikacja end-to-end na prawdziwym PG:
+  3 symulowane DialEnd → poprawne agregaty, powtórka → duplicate. 10 testów jednostkowych (7 deriver + 3 writer).
 
 ## W toku
-- Brak — Etap 2 (backend) i panel agenta (Etap 3) zakończone i zweryfikowane.
+- Etap 4 (BullMQ): kolejki workerów konsumujących `asterisk_events` + webhooki CRM — nie zaczęte.
 
 ## Oczekujące (kolejne kroki)
 - Panel kierownika / supervisor view (kolejki, statystyki w czasie rzeczywistym).
 - Rejestracja softphone'ów (PJSIP 101/102) i test połączenia 101→102 (wymaga klienta SIP z auth).
 - Weryfikacja RTP (audio dwukierunkowe) — wymaga klienta SIP; osobny test.
-- Workers BullMQ (raporty, webhooki CRM) — nie zaczęte.
+- Workers BullMQ (asynchroniczna kolejka raportów + webhooki CRM) — nie zaczęte (derivacja raportów gotowa w iteracji 11).
 
 ## Znane ograniczenia środowiska
 - Docker Hub pull obrazów beyond-library zwraca pull access denied → Asterisk budowany ze źródła (GitHub archive).

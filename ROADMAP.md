@@ -49,7 +49,19 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
       AmiClient → (idempotentny zapis PG) → RealtimeService → Socket.IO `call-state` → panel;
       wyjątki zapisu/renderu gaszone, więc awaria bazy/frontend nie przerywa rozmów (AGENTS.md).
       2 testy integracyjne (start serwuje panel + REST + bundle; stop() idempotentny).
-### Etap 4 — agent workers + BullMQ (raporty, webhooki CRM) ⏳
+### Etap 4 — agent workers + BullMQ (raporty, webhooki CRM) 🔄
+- [x] Derivacja raportów kolejek (`src/reports/queue-report-deriver.ts`): czysta funkcja `DialEnd` →
+      `{queueName, outcome, sourceId, occurredAt}`; ANSWERED→answered, ORIGINATE_CANCEL→abandoned,
+      inne→other; brak nagłówka `Queue` → brak wiersza. Deterministyczna (edge-triggered AMI).
+- [x] Zapis raportów (`src/reports/queue-report-writer.ts`): idempotentny INSERT do `queue_call_reports`
+      przez unikalny klucz (queue_id, source_unique_id) + ON CONFLICT DO NOTHING; zwraca
+      inserted/duplicate/unknown_queue. Migracja `004_queue_call_reports_source.sql` (kolumna + indeks)
+      zaaplikowana do działającej bazy. Weryfikacja end-to-end na prawdziwym PG: 3 symulowane DialEnd
+      → poprawne agregaty, powtórka → duplicate (brak duplikatu wiersza).
+- [x] Wpięcie w potok zdarzeń (`app/application.ts`): każdy `DialEnd` próbuje zapisać wiersz raportu;
+      wyjątek gaszony, więc awaria zapisu nie przerywa rozmów (AGENTS.md). 10 testów jednostkowych
+      (7 deriver + 3 writer z fake pool).
+- [ ] Kolejki BullMQ (osobny proces, konsument zdarzeń `asterisk_events`) + webhooki CRM — pending.
 ### Etap 5 — Monitoring (Prometheus/Grafana/Loki) + testy SIPp/end-to-end ⏳
 
 ## Status markerów
