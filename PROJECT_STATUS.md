@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 16)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 18)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -64,6 +64,13 @@
   wyjątek gaszony (degradacja zgodna z AGENTS.md). 4 testy jednostkowe + 1 integracyjny HTTP, wszystkie zielone
   (łącznie 47/47). Weryfikacja end-to-end na prawdziwym PG: GET /supervisor → 200 + nazwa kolejki w HTML.
   Grafana/Loki: pending (konfiguracja kontenerów).
+
+- Etap 1 (IVR menu, iteracja 18): `apps/backend/src/ivr/ivr-menu.ts` (czysty resolver `resolveIvrSelection`:
+  ostatnia cyfra DTMF = wybór; spoza opcji -> unknown_digit; deterministyczny) + `ivr-navigation-service.ts`
+  (matched -> best-effort Originate do kolejki; wyjątek gaszony — AGENTS.md) + `rest/ivr-controller.ts` (zod)
+  + trasa `POST /api/v1/ivr/navigate` w RestServer/Application. 11 testów (4 budowniczy/serwis + 3 HTTP +
+  1 e2e przez fake AMI TCP na localhost + walidacja JSON). Live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 103/103 zielone (frontend 4/4).
 
 - Etap 1 (kampanie outbound / group dial, iteracja 17): `apps/backend/src/campaigns/campaign-service.ts` —
   `OutboundCampaignService.dialCampaign` dialuje każdy cel niezależnie przez `OriginateDispatcher`

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 ### Added
+- IVR menu (iteracja 18): `apps/backend/src/ivr/ivr-menu.ts` — czysty resolver `resolveIvrSelection`
+  (ostatnia cyfra DTMF = wybór; spoza opcji menu -> `unknown_digit`) + `renderIvrMenuText` (deterministyczny tekst);
+  `apps/backend/src/ivr/ivr-navigation-service.ts` — `IvrNavigationService.navigate` (matched -> best-effort
+  Originate do kolejki docelowej; wyjątek gaszony — AGENTS.md) + `rest/ivr-controller.ts` (zod) + trasa
+  `POST /api/v1/ivr/navigate` w `RestServer`/`Application`. 11 testów (4 budowniczy/serwis + 3 HTTP przez kontroler
+  + 1 e2e przez fake AMI TCP na localhost + walidacja JSON); live na żywym Asterisku: SKIP. Łącznie 103/103 zielone.
 - Kampanie outbound / group dial (iteracja 17): `apps/backend/src/campaigns/campaign-service.ts` —
   `OutboundCampaignService.dialCampaign` dialuje każdy cel niezależnie przez `OriginateDispatcher`
   (błąd celu gaszony — best-effort per cel, AGENTS.md) + `rest/campaigns-controller.ts` (walidacja zod, 1–500 celów)

@@ -36,6 +36,12 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
       best-effort per cel — AGENTS.md) + `rest/campaigns-controller.ts` (zod, 1–500 celów) +
       `POST /api/v1/campaigns/dial` w `RestServer`/`Application`; 7 testów (3 serwis + 3 HTTP + 1 e2e przez
       fake AMI TCP na localhost); live na żywym Asterisku: SKIP — nie zaliczone.
+- [x] IVR menu (nawigacja DTMF): `src/ivr/ivr-menu.ts` (czysty resolver wyboru z opcji menu; ostatnia cyfra
+      sekwencji = wybór; spoza menu -> unknown_digit) + `src/ivr/ivr-navigation-service.ts` (matched ->
+      best-effort Originate do kolejki docelowej; wyjątki gaszone — AGENTS.md) + `rest/ivr-controller.ts` (zod) +
+      trasa `POST /api/v1/ivr/navigate` w `RestServer`/`Application`; 11 testów (4 budowniczy/serwis +
+      3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost + walidacja JSON);
+      live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 103/103 zielone.
 
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)

@@ -24,6 +24,8 @@ import { SoftphoneController } from '../rest/softphone-controller.js';
 import { SoftphoneRegistrationService } from '../sip/softphone-service.js';
 import { CallsController } from '../rest/calls-controller.js';
 import { CampaignsController } from '../rest/campaigns-controller.js';
+import { IvrController } from '../rest/ivr-controller.js';
+import { IvrNavigationService } from '../ivr/ivr-navigation-service.js';
 import { OutboundOriginateService } from '../calls/originate-service.js';
 import { OutboundCampaignService } from '../campaigns/campaign-service.js';
 import { MetricsRegistry } from '../monitoring/metrics-registry.js';
@@ -144,6 +146,8 @@ export class Application {
       new CallsController(new OutboundOriginateService(this.ami)),
       // Kampanie outbound (group dial): seria celów, best-effort per cel (AGENTS.md).
       new CampaignsController(new OutboundCampaignService(new OutboundOriginateService(this.ami))),
+      // IVR: translacja DTMF -> kolejka docelowa (best-effort, AGENTS.md).
+      new IvrController(new IvrNavigationService(new OutboundOriginateService(this.ami))),
     );
   }
 
