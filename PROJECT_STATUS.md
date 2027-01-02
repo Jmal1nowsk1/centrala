@@ -1,6 +1,16 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 44)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 45)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (szczegółowa lista wszystkich rozmów, iteracja 45): `rest/validation.ts`
+  (`callsQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+  `rest/calls-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`, bez warunku
+  `outcome` — wszystkie wyniki łącznie per wywołanie; komplementuje agregację `GET /api/v1/reports/queues`
+  oraz listy per wynik z iteracji 42–44; best-effort — błąd zapytania zwraca pustą listę, rozmowy nietknięte,
+  AGENTS.md) + `rest/calls-report-controller.ts` (zod) + trasa `GET /api/v1/reports/calls` w
+  `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja +
+  1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 264/264 zielone (frontend bez zmian,
+  typecheck czysty).
 - Etap 1 (lista szczegółowa rozmów z nieznanym wynikiem, iteracja 44): `rest/validation.ts`
   (`otherCallsQuerySchema`; `queue`/`from`/`to` opcjonalne) +
   `rest/other-calls-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`, warunek

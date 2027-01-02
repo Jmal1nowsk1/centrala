@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 ### Added
+- Szczegółowa lista wszystkich rozmów (iteracja 45): `callsQuerySchema` (zod; `queue`/`from`/`to`
+  opcjonalne) + `calls-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`, bez warunku
+  `outcome` — wszystkie wyniki łącznie per wywołanie; komplementuje agregację `GET /api/v1/reports/queues`
+  oraz listy per wynik z iteracji 42–44; best-effort — błąd zapytania zwraca pustą listę, nie przerywa
+  rozmów, AGENTS.md) + `calls-report-controller.ts` (zod) + trasa `GET /api/v1/reports/calls` w
+  `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja +
+  1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy); live na żywym Asterisku:
+  SKIP — nie zaliczone. Łącznie 264/264 zielone; frontend bez zmian (typecheck czysty).
 - Lista szczegółowa rozmów z nieznanym wynikiem (iteracja 44): `otherCallsQuerySchema` (zod; `queue`/`from`/`to`
   opcjonalne) + `other-calls-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`, warunek
   `outcome = 'other'`; komplementuje agregację `GET /api/v1/reports/queues`; best-effort — błąd zapytania
