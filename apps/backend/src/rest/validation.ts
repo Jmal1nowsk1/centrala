@@ -111,3 +111,11 @@ export const abandonedCallsQuerySchema = z.object({
 });
 
 export type AbandonedCallsQuery = z.infer<typeof abandonedCallsQuerySchema>;
+
+export const answeredCallsQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export type AnsweredCallsQuery = z.infer<typeof answeredCallsQuerySchema>;
