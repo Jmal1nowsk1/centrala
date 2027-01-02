@@ -31,6 +31,7 @@ import type { AbandonedCallsController } from './abandoned-calls-controller.js';
 import type { AnsweredCallsController } from './answered-calls-controller.js';
 import type { OtherCallsController } from './other-calls-controller.js';
 import type { CallsReportController } from './calls-report-controller.js';
+import type { ReportSummaryController } from './report-summary-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -68,6 +69,7 @@ export class RestServer {
     private readonly answeredCallsController?: AnsweredCallsController,
     private readonly otherCallsController?: OtherCallsController,
     private readonly callsReportController?: CallsReportController,
+    private readonly reportSummaryController?: ReportSummaryController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -125,6 +127,10 @@ export class RestServer {
     }
     if (this.callsReportController && url.pathname === '/api/v1/reports/calls' && req.method === 'GET') {
       await this.callsReportController.listCalls(req, res);
+      return;
+    }
+    if (this.reportSummaryController && url.pathname === '/api/v1/reports/summary' && req.method === 'GET') {
+      await this.reportSummaryController.summary(req, res);
       return;
     }
     if (this.softphoneController && url.pathname === '/api/v1/sip/register' && req.method === 'POST') {

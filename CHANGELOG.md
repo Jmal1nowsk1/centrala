@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 ### Added
+- Zbiorcza statystyka raportów (iteracja 46): `reportSummaryQuerySchema` (zod; `queue`/`from`/`to`
+  opcjonalne) + `report-summary-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
+  `COUNT(*) FILTER` per wynik — jedna zbiorcza liczba answered/abandoned/other; komplementuje
+  agregację per kolejka `GET /api/v1/reports/queues`; best-effort — błąd zapytania zwraca zera, nie przerywa
+  rozmów, AGENTS.md) + `report-summary-controller.ts` (zod) + trasa `GET /api/v1/reports/summary` w
+  `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja +
+  1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy); live na żywym Asterisku:
+  SKIP — nie zaliczone. Łącznie 269/269 zielone; frontend bez zmian (typecheck czysty).
 - Szczegółowa lista wszystkich rozmów (iteracja 45): `callsQuerySchema` (zod; `queue`/`from`/`to`
   opcjonalne) + `calls-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`, bez warunku
   `outcome` — wszystkie wyniki łącznie per wywołanie; komplementuje agregację `GET /api/v1/reports/queues`

@@ -45,6 +45,8 @@ import { OtherCallsController } from '../rest/other-calls-controller.js';
 import { OtherCallsQueryService } from '../rest/other-calls-query-service.js';
 import { CallsReportController } from '../rest/calls-report-controller.js';
 import { CallsReportQueryService } from '../rest/calls-report-query-service.js';
+import { ReportSummaryController } from '../rest/report-summary-controller.js';
+import { ReportSummaryQueryService } from '../rest/report-summary-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -258,6 +260,9 @@ export class Application {
       // Szczegóły wszystkich rozmów (GET /api/v1/reports/calls): tylko odczyt SELECT —
       // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new CallsReportController(new CallsReportQueryService(queryPool)),
+      // Zbiorcza statystyka raportów (GET /api/v1/reports/summary): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new ReportSummaryController(new ReportSummaryQueryService(queryPool)),
     );
   }
 
