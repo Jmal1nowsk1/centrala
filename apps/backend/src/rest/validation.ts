@@ -207,3 +207,11 @@ export const businessHoursReportQuerySchema = z.object({
 });
 
 export type BusinessHoursReportQuery = z.infer<typeof businessHoursReportQuerySchema>;
+
+export const queueRankingQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export type QueueRankingQuery = z.infer<typeof queueRankingQuerySchema>;

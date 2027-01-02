@@ -63,6 +63,8 @@ import { DayOfWeekReportController } from '../rest/day-of-week-report-controller
 import { DayOfWeekReportQueryService } from '../rest/day-of-week-report-query-service.js';
 import { BusinessHoursReportController } from '../rest/business-hours-report-controller.js';
 import { BusinessHoursReportQueryService } from '../rest/business-hours-report-query-service.js';
+import { QueueRankingController } from '../rest/queue-ranking-controller.js';
+import { QueueRankingQueryService } from '../rest/queue-ranking-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -303,6 +305,9 @@ export class Application {
       // Podział statystyki raportów według godzin pracy biura (GET /api/v1/reports/business-hours): tylko odczyt SELECT —
       // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new BusinessHoursReportController(new BusinessHoursReportQueryService(queryPool)),
+      // Ranking kolejek wg statystyki raportów (GET /api/v1/reports/queue-ranking): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new QueueRankingController(new QueueRankingQueryService(queryPool)),
     );
   }
 

@@ -1,6 +1,22 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 54)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 55)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (ranking kolejek wg statystyki raportów, iteracja 55): `rest/validation.ts`
+  (`queueRankingQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+  `rest/queue-ranking-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
+  `ORDER BY answered DESC, q.name` — posortowany wg liczbie odebranych per kolejka
+  z licznikami answered/abandoned/other/total i wskaźnikiem answerRate = answered/total;
+  komplementuje per-queue `GET /api/v1/reports/queues`, zbiorcze `GET /api/v1/reports/summary`,
+  `GET /api/v1/reports/daily`, `GET /api/v1/reports/hourly`, `GET /api/v1/reports/monthly`,
+  `GET /api/v1/reports/weekly`, `GET /api/v1/reports/quarterly`, `GET /api/v1/reports/yearly`,
+  `GET /api/v1/reports/day-of-week` i `GET /api/v1/reports/business-hours`;
+  best-effort — błąd zapytania zwraca pustą listę, rozmowy nietknięte, AGENTS.md) +
+  `rest/queue-ranking-controller.ts` (zod) + trasa
+  `GET /api/v1/reports/queue-ranking` w `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer +
+  1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 314/314 zielone (frontend bez zmian,
+  typecheck czysty). Drzewo raportów kompletne: per-queue → summary → daily → hourly → monthly →
+  weekly → quarterly → yearly → day-of-week → business-hours → queue-ranking.
 - Etap 1 (podział statystyki raportów według godzin pracy biura, iteracja 54): `rest/validation.ts`
   (`businessHoursReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
   `rest/business-hours-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,

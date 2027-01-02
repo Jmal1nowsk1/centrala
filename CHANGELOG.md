@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 ### Added
+- Ranking kolejek wg statystyki raportów (iteracja 55): `queueRankingQuerySchema` (zod;
+  `queue`/`from`/`to` opcjonalne) + `queue-ranking-query-service.ts` (tylko odczyt
+  `queue_call_reports JOIN queues`, `ORDER BY answered DESC, q.name` — posortowany wg liczbie
+  odebranych per kolejka z licznikami answered/abandoned/other/total i wskaźnikiem
+  answerRate = answered/total; komplementuje per-queue `GET /api/v1/reports/queues`, zbiorcze
+  `GET /api/v1/reports/summary`, `GET /api/v1/reports/daily`, `GET /api/v1/reports/hourly`,
+  `GET /api/v1/reports/monthly`, `GET /api/v1/reports/weekly`, `GET /api/v1/reports/quarterly`,
+  `GET /api/v1/reports/yearly`, `GET /api/v1/reports/day-of-week` i
+  `GET /api/v1/reports/business-hours`; best-effort — błąd zapytania zwraca pustą listę, nie przerywa
+  rozmów, AGENTS.md) + `queue-ranking-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/queue-ranking` w `RestServer`/`Application`. 5 testów (1 HTTP przez
+  prawdziwy serwer + 1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 + 1 best-effort przy
+  awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 314/314 zielone; frontend
+  bez zmian (typecheck czysty). Drzewo raportów kompletne: per-queue → summary → daily →
+  hourly → monthly → weekly → quarterly → yearly → day-of-week → business-hours → queue-ranking.
+### Added
 - Podział statystyki raportów według godzin pracy biura (iteracja 54): `businessHoursReportQuerySchema` (zod;
   `queue`/`from`/`to` opcjonalne) + `business-hours-report-query-service.ts` (tylko odczyt
   `queue_call_reports JOIN queues`, `GROUP BY CASE WHEN EXTRACT(ISODOW ...) <= 5 AND
