@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 23)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 24)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -64,6 +64,13 @@
   wyjątek gaszony (degradacja zgodna z AGENTS.md). 4 testy jednostkowe + 1 integracyjny HTTP, wszystkie zielone
   (łącznie 47/47). Weryfikacja end-to-end na prawdziwym PG: GET /supervisor → 200 + nazwa kolejki w HTML.
   Grafana/Loki: pending (konfiguracja kontenerów).
+
+- Etap 1 (podgląd aktywnych rozmów, iteracja 24): `apps/backend/src/rest/active-calls-query-service.ts` —
+  czyste zapytanie SQL do `asterisk_events` (aktywna rozmowa = DialStart/DialBegin bez DialEnd/DialHangup) +
+  `rest/active-calls-controller.ts` (zod; filtr kanału + limit) + trasa `GET /api/v1/calls/active`
+  w `RestServer`/`Application`. Tylko odczyt (brak akcji sterujących) — rozmowy niedotknięte (AGENTS.md).
+  6 testów (2 serwisu + 3 HTTP przez kontroler + 1 przez Application bez bazy — pusta lista, nie błąd).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 149/149 zielone (frontend 4/4).
 
 - Etap 1 (wstrzymanie/wznowienie kolejki, iteracja 23): `apps/backend/src/queues/pause-queue-message.ts` — czysty builder
   akcji AMI `QueuePause` (nazwa kolejki + `Operation: pause|unpause`) + `pause-queue-service.ts`

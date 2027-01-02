@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Podgląd aktywnych rozmów (iteracja 24): `apps/backend/src/rest/active-calls-query-service.ts` — czyste zapytanie
+  do `asterisk_events` (okno `unique_id`: DialStart/DialBegin bez DialEnd/DialHangup po nich) +
+  `rest/active-calls-controller.ts` (zod, filtr kanału + limit; kontroler = tylko transport) +
+  trasa `GET /api/v1/calls/active` w `RestServer`/`Application`. Tylko odczyt — brak akcji AMI, więc
+  regresja rozmów wykluczona (AGENTS.md). 6 testów (2 serwisu + 3 HTTP przez kontroler + 1 przez
+  Application bez bazy — degradacja zwraca pustą listę, nie błąd); live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 149/149 zielone; frontend 4/4 bez zmian.
 - Wstrzymanie/wznowienie kolejki (iteracja 23): `apps/backend/src/queues/pause-queue-message.ts` — czysty builder
   akcji AMI `QueuePause` (nazwa kolejki + `Operation: pause|unpause`) + `pause-queue-service.ts`
   (`PauseQueueService.pauseQueue`, best-effort — wyjątek gaszony, AGENTS.md) +

@@ -12,6 +12,7 @@ import type { RecordingController } from './recording-controller.js';
 import type { RedirectController } from './redirect-controller.js';
 import type { StopRecordingController } from './stop-recording-controller.js';
 import type { PauseQueueController } from './pause-queue-controller.js';
+import type { ActiveCallsController } from './active-calls-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -30,6 +31,7 @@ export class RestServer {
     private readonly redirectController?: RedirectController,
     private readonly stopRecordingController?: StopRecordingController,
     private readonly pauseQueueController?: PauseQueueController,
+    private readonly activeCallsController?: ActiveCallsController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -95,6 +97,10 @@ export class RestServer {
     }
     if (this.pauseQueueController && url.pathname === '/api/v1/queues/pause' && req.method === 'POST') {
       await this.pauseQueueController.pauseQueue(req, res);
+      return;
+    }
+    if (this.activeCallsController && url.pathname === '/api/v1/calls/active' && req.method === 'GET') {
+      await this.activeCallsController.listActive(req, res);
       return;
     }
     res.writeHead(404, { 'Content-Type': 'application/json' });

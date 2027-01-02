@@ -33,6 +33,8 @@ import { StopRecordingController } from '../rest/stop-recording-controller.js';
 import { StopRecordingService } from '../recording/stop-recording-service.js';
 import { PauseQueueController } from '../rest/pause-queue-controller.js';
 import { PauseQueueService } from '../queues/pause-queue-service.js';
+import { ActiveCallsController } from '../rest/active-calls-controller.js';
+import { ActiveCallsQueryService } from '../rest/active-calls-query-service.js';
 import { RedirectController } from '../rest/redirect-controller.js';
 import { RedirectService } from '../calls/redirect-service.js';
 import { IvrNavigationService } from '../ivr/ivr-navigation-service.js';
@@ -169,6 +171,8 @@ export class Application {
       new StopRecordingController(new StopRecordingService(this.ami)),
       // Wstrzymanie/wznowienie kolejki: AMI Action: QueuePause (best-effort, AGENTS.md).
       new PauseQueueController(new PauseQueueService(this.ami)),
+      // Podgląd aktywnych rozmów: czyste zapytanie do asterisk_events (tylko odczyt, bez sterowania).
+      new ActiveCallsController(new ActiveCallsQueryService(queryPool)),
     );
   }
 

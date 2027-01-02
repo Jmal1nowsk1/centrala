@@ -73,6 +73,11 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
        trasa `POST /api/v1/queues/pause` w `RestServer`/`Application`;
        8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
        live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 143/143 zielone.
+- [x] Podgląd aktywnych rozmów (iteracja 24): `src/rest/active-calls-query-service.ts` (czyste zapytanie do
+       `asterisk_events`: DialStart/DialBegin bez DialEnd/DialHangup = aktywna rozmowa; filtr kanału + limit) +
+       `rest/active-calls-controller.ts` (zod) + trasa `GET /api/v1/calls/active` w `RestServer`/`Application`;
+       6 testów (2 serwisu + 3 HTTP przez kontroler + 1 przez Application bez bazy — pusta lista, nie błąd);
+       live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 149/149 zielone.
 
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)
