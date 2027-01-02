@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- Paginacja członków kolejki `offset` (iteracja 34): `GET /api/v1/queues/members?offset=N` — `queueMembersQuerySchema`
+  w `validation.ts` otrzymuje `offset` (int >= 0, domyślnie 0), `QueueMembersQueryService.listMembers` buduje
+  `LIMIT $x OFFSET $y` (parametryzowane, tylko odczyt — nie dotyka trwających rozmów, AGENTS.md) +
+  kontroler transmituje `offset` z query stringa. 2 nowe testy (1 SQL/parametryzacja + 1 walidacja 400 przy
+  `offset` ujemnym). Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 212/212 zielone; frontend 4/4 bez zmian.
 - Usuwanie kolejki (iteracja 33): `apps/backend/src/queues/delete-queue-service.ts` — weryfikacja istnienia
   kolejki + DELETE z `queue_members`, `queue_call_reports` i `queues` (FK-safe; best-effort — błąd zapisu
   gaszony, dotyczy wyłącznie przyszłych rozmów, AGENTS.md) + `rest/delete-queue-controller.ts`

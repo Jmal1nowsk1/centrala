@@ -14,6 +14,7 @@ export class QueueMembersController {
     const parsed = queueMembersQuerySchema.safeParse({
       queue: url.searchParams.get('queue') ?? undefined,
       limit: url.searchParams.get('limit') ?? undefined,
+      offset: url.searchParams.get('offset') ?? undefined,
     });
 
     if (!parsed.success) {

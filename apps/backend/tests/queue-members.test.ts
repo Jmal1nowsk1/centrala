@@ -91,5 +91,24 @@ test('filtr queue buduje poprawny SQL (parametryzowany)', async () => {
   await controller.listMembers({ url: '/api/v1/queues/members?queue=sales' } as never, res as unknown as import('node:http').ServerResponse);
   assert.equal(res.statusCode, 200);
   assert.match(pool.lastSql, /q\.name = \$1/);
-  assert.deepEqual(pool.lastParams, ['sales', 100]);
+  assert.deepEqual(pool.lastParams, ['sales', 100, 0]);
+});
+
+test('GET /api/v1/queues/members: offset dodaje paginację SQL (limit/OFFSET parametryzowane)', async () => {
+  const pool = new FakePool();
+  const controller = new QueueMembersController(new QueueMembersQueryService(pool));
+  const res = fakeRes();
+
+  await controller.listMembers({ url: '/api/v1/queues/members?limit=20&offset=40' } as never, res as unknown as import('node:http').ServerResponse);
+  assert.equal(res.statusCode, 200);
+  assert.match(pool.lastSql, /LIMIT \$\d+ OFFSET \$\d+/);
+  assert.deepEqual(pool.lastParams, [20, 40]);
+});
+
+test('GET /api/v1/queues/members: offset ujemny → 400 (walidacja zod)', async () => {
+  const controller = new QueueMembersController(new QueueMembersQueryService(new FakePool()));
+  const res = fakeRes();
+
+  await controller.listMembers({ url: '/api/v1/queues/members?offset=-1' } as never, res as unknown as import('node:http').ServerResponse);
+  assert.equal(res.statusCode, 400);
 });

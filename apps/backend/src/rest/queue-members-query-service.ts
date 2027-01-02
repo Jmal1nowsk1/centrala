@@ -19,10 +19,11 @@ export class QueueMembersQueryService {
 
     params.push(query.limit);
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    params.push(query.offset);
     const sql =
       `SELECT q.name AS queue_name, m.endpoint, m.paused, m.created_at ` +
       `FROM queue_members m JOIN queues q ON q.id = m.queue_id ${where} ` +
-      `ORDER BY q.name, m.id LIMIT $${params.length}`;
+      `ORDER BY q.name, m.id LIMIT $${params.length} OFFSET $${params.length + 1}`;
 
     const result = await this.pool.query(sql, params);
     return result.rows;
