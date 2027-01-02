@@ -1,6 +1,17 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 46)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 47)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (dzienny podział statystyki raportów, iteracja 47): `rest/validation.ts`
+  (`dailyReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+  `rest/daily-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
+  `GROUP BY occurred_at::date` — szeregowy podział dzienny answered/abandoned/other;
+  komplementuje zbiorczą statystykę `GET /api/v1/reports/summary` i agregację
+  `GET /api/v1/reports/queues`; best-effort — błąd zapytania zwraca pustą listę, rozmowy nietknięte,
+  AGENTS.md) + `rest/daily-report-controller.ts` (zod) + trasa `GET /api/v1/reports/daily` w
+  `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja +
+  1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 274/274 zielone (frontend bez zmian,
+  typecheck czysty).
 - Etap 1 (zbiorcza statystyka raportów, iteracja 46): `rest/validation.ts`
   (`reportSummaryQuerySchema`; `queue`/`from`/`to` opcjonalne) +
   `rest/report-summary-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,

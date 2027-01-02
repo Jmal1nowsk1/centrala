@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 ### Added
+- Dzienny podział statystyki raportów (iteracja 47): `dailyReportQuerySchema` (zod; `queue`/`from`/`to`
+  opcjonalne) + `daily-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
+  `GROUP BY occurred_at::date` — szeregowy podział dzienny `answered/abandoned/other`; komplementuje
+  zbiorczą statystykę `GET /api/v1/reports/summary` i agregację `GET /api/v1/reports/queues`;
+  best-effort — błąd zapytania zwraca pustą listę, nie przerywa rozmów, AGENTS.md) +
+  `daily-report-controller.ts` (zod) + trasa `GET /api/v1/reports/daily` w `RestServer`/`Application`.
+  5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 +
+  1 best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 274/274 zielone; frontend bez zmian (typecheck czysty).
 - Zbiorcza statystyka raportów (iteracja 46): `reportSummaryQuerySchema` (zod; `queue`/`from`/`to`
   opcjonalne) + `report-summary-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
   `COUNT(*) FILTER` per wynik — jedna zbiorcza liczba answered/abandoned/other; komplementuje
