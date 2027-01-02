@@ -130,6 +130,13 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
        7 testów (4 serwisu + 1 HTTP przez prawdziwy serwer + 2 walidacyjne przez kontroler);
        live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 198/198 zielone.
 
+- [x] Tworzenie kolejki (iteracja 32): `src/queues/create-queue-service.ts` (weryfikacja czy kolejka istnieje +
+        INSERT do `queues`; best-effort — błąd zapisu gaszony, dotyczy wyłącznie przyszłych rozmów, AGENTS.md) +
+        `rest/create-queue-controller.ts` (zod; `name` wymagane, `strategy` opcjonalne) +
+        trasa `POST /api/v1/queues` w `RestServer`/`Application`;
+        6 testów (3 serwisu + 1 HTTP przez prawdziwy serwer + 2 walidacyjne przez kontroler);
+        live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 204/204 zielone.
+
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)
   - [x] Parser ramek AMI + klient TCP (login, reconnect, reconnect pending timer)

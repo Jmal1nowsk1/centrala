@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- Tworzenie kolejki (iteracja 32): `apps/backend/src/queues/create-queue-service.ts` — weryfikacja czy kolejka
+  istnieje + INSERT do `queues` (best-effort — błąd zapisu gaszony, `ok:false`; dotyczy wyłącznie
+  przyszłych rozmów, AGENTS.md) + `rest/create-queue-controller.ts` (zod; `name` wymagane, `strategy` opcjonalne) +
+  trasa `POST /api/v1/queues` w `RestServer`/`Application`. 6 testów (3 serwisu + 1 HTTP przez prawdziwy serwer HTTP + 2 walidacyjne przez kontroler).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 204/204 zielone; frontend 4/4 bez zmian.
 - Usuwanie członka z kolejki (iteracja 31): `apps/backend/src/queues/remove-queue-member-service.ts` —
   weryfikacja istnienia kolejki w `queues` + DELETE z `queue_members` (best-effort — błąd zapisu
   gaszony, `ok:false`; dotyczy wyłącznie przyszłych rozmów, AGENTS.md) +

@@ -23,6 +23,8 @@ import { AddQueueMemberController } from '../rest/add-queue-member-controller.js
 import { AddQueueMemberService } from '../queues/add-queue-member-service.js';
 import { RemoveQueueMemberController } from '../rest/remove-queue-member-controller.js';
 import { RemoveQueueMemberService } from '../queues/remove-queue-member-service.js';
+import { CreateQueueController } from '../rest/create-queue-controller.js';
+import { CreateQueueService } from '../queues/create-queue-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -203,6 +205,9 @@ export class Application {
       // Usuwanie członka kolejki (POST /api/v1/queues/members/remove): DELETE z queue_members
       // dotyczy wyłącznie przyszłych rozmów; best-effort — błąd zapisu nie przerywa rozmów (AGENTS.md).
       new RemoveQueueMemberController(new RemoveQueueMemberService(queryPool)),
+      // Tworzenie kolejki (POST /api/v1/queues): insert do `queues` dotyczy wyłącznie przyszłych
+      // rozmów; best-effort — błąd zapisu nie przerywa rozmów (AGENTS.md).
+      new CreateQueueController(new CreateQueueService(queryPool)),
     );
   }
 
