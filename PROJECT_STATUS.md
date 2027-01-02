@@ -65,6 +65,13 @@
   (łącznie 47/47). Weryfikacja end-to-end na prawdziwym PG: GET /supervisor → 200 + nazwa kolejki w HTML.
   Grafana/Loki: pending (konfiguracja kontenerów).
 
+- Etap 1 (kampanie outbound / group dial, iteracja 17): `apps/backend/src/campaigns/campaign-service.ts` —
+  `OutboundCampaignService.dialCampaign` dialuje każdy cel niezależnie przez `OriginateDispatcher`
+  (błąd celu gaszony — best-effort per cel, AGENTS.md) + `rest/campaigns-controller.ts` (zod, max 500 celów)
+  + trasa `POST /api/v1/campaigns/dial` w `RestServer`/`Application`. 7 testów (3 serwis + 3 HTTP + 1 e2e
+  przez fake AMI TCP na localhost: 2 akcje Originate trafiają do fake servera). Live na prawdziwym
+  Asterisku: SKIP (sieć sandboxa blokuje 5038) — nie zaliczone. Łącznie 92/92 zielone.
+
 - Etap 5 (Grafana/Loki, iteracja 15): `apps/backend/src/monitoring/loki-payload.ts` — czysty builder payloadu Loki
   (format push API: streams z etykietami event/channel + znaczniki nanosekundowe), 4 testy (w tym przez fake
   Loki push server na localhost). `Application.pushToLoki` wysyła logi best-effort (błąd gaszony — AGENTS.md).
@@ -94,6 +101,7 @@
 ## Oczekujące (kolejne kroki)
 - Weryfikacja end-to-end rejestracji softphone'ów i RTP na żywym Asterisku — SKIP w tym środowisku (sieć blokuje 5038/5060/RTP).
 - Workers BullMQ (asynchroniczna kolejka raportów + webhooki CRM) — nie zaczęte (derivacja raportów gotowa w iteracji 11).
+- Kampanie outbound na żywym Asterisku: SKIP (sandbox blokuje 5038) — kod + testy gotowe, weryfikacja live pending.
 
 ## Znane ograniczenia środowiska
 - Docker Hub pull obrazów beyond-library zwraca pull access denied → Asterisk budowany ze źródła (GitHub archive).

@@ -23,7 +23,9 @@ import { RestServer } from '../rest/server.js';
 import { SoftphoneController } from '../rest/softphone-controller.js';
 import { SoftphoneRegistrationService } from '../sip/softphone-service.js';
 import { CallsController } from '../rest/calls-controller.js';
+import { CampaignsController } from '../rest/campaigns-controller.js';
 import { OutboundOriginateService } from '../calls/originate-service.js';
+import { OutboundCampaignService } from '../campaigns/campaign-service.js';
 import { MetricsRegistry } from '../monitoring/metrics-registry.js';
 import { toCallState } from '../realtime/call-state.js';
 import { buildLokiPayload } from '../monitoring/loki-payload.js';
@@ -140,6 +142,8 @@ export class Application {
       new SoftphoneController(new SoftphoneRegistrationService(config.sipHost ?? '127.0.0.1', config.sipPort ?? 5060)),
       // Outbound origination przez AMI Action: Originate (best-effort, AGENTS.md).
       new CallsController(new OutboundOriginateService(this.ami)),
+      // Kampanie outbound (group dial): seria celów, best-effort per cel (AGENTS.md).
+      new CampaignsController(new OutboundCampaignService(new OutboundOriginateService(this.ami))),
     );
   }
 

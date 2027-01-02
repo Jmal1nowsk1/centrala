@@ -5,6 +5,7 @@ import type { QueuesController } from './queues-controller.js';
 import type { ReportsController } from './reports-controller.js';
 import type { SoftphoneController } from './softphone-controller.js';
 import type { CallsController } from './calls-controller.js';
+import type { CampaignsController } from './campaigns-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -16,6 +17,7 @@ export class RestServer {
     private readonly reportsController?: ReportsController,
     private readonly softphoneController?: SoftphoneController,
     private readonly callsController?: CallsController,
+    private readonly campaignsController?: CampaignsController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -53,6 +55,10 @@ export class RestServer {
     }
     if (this.callsController && url.pathname === '/api/v1/calls/originate' && req.method === 'POST') {
       await this.callsController.originate(req, res);
+      return;
+    }
+    if (this.campaignsController && url.pathname === '/api/v1/campaigns/dial' && req.method === 'POST') {
+      await this.campaignsController.dialCampaign(req, res);
       return;
     }
     res.writeHead(404, { 'Content-Type': 'application/json' });

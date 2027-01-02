@@ -32,6 +32,10 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
       `src/calls/originate-service.ts` (best-effort, wyjątki gaszone — AGENTS.md) + `rest/calls-controller.ts`
       (zod) + trasa `POST /api/v1/calls/originate` w `RestServer`/`Application`; `AmiClient.sendRawAction`.
       9 testów (4 budowniczy/serwis + 4 HTTP + 1 e2e przez fake AMI TCP na localhost); żywe AMI: SKIP — nie zaliczone.
+- [x] Kampanie outbound (group dial): `src/campaigns/campaign-service.ts` (dialuje każdy cel niezależnie,
+      best-effort per cel — AGENTS.md) + `rest/campaigns-controller.ts` (zod, 1–500 celów) +
+      `POST /api/v1/campaigns/dial` w `RestServer`/`Application`; 7 testów (3 serwis + 3 HTTP + 1 e2e przez
+      fake AMI TCP na localhost); live na żywym Asterisku: SKIP — nie zaliczone.
 
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- Kampanie outbound / group dial (iteracja 17): `apps/backend/src/campaigns/campaign-service.ts` —
+  `OutboundCampaignService.dialCampaign` dialuje każdy cel niezależnie przez `OriginateDispatcher`
+  (błąd celu gaszony — best-effort per cel, AGENTS.md) + `rest/campaigns-controller.ts` (walidacja zod, 1–500 celów)
+  + trasa `POST /api/v1/campaigns/dial` w `RestServer`/`Application`. 7 testów (3 serwis + 3 HTTP + 1 e2e przez
+  fake AMI TCP na localhost); live na żywym Asterisku: SKIP (sandbox blokuje 5038). Łącznie 92/92 zielone.
 - Outbound origination (iteracja 16): `apps/backend/src/calls/` — `originate-message.ts` (czysty builder
   akcji AMI `Action: Originate`, CRLF, opcjonalny `Timeout`) + `originate-service.ts` (best-effort, bez wyjątku —
   AGENTS.md) + `rest/calls-controller.ts` (transport-only, walidacja zod) + trasa `POST /api/v1/calls/originate`
