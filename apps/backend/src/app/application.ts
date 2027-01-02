@@ -22,6 +22,8 @@ import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
 import { SoftphoneController } from '../rest/softphone-controller.js';
 import { SoftphoneRegistrationService } from '../sip/softphone-service.js';
+import { CallsController } from '../rest/calls-controller.js';
+import { OutboundOriginateService } from '../calls/originate-service.js';
 import { MetricsRegistry } from '../monitoring/metrics-registry.js';
 import { toCallState } from '../realtime/call-state.js';
 import { buildLokiPayload } from '../monitoring/loki-payload.js';
@@ -136,6 +138,8 @@ export class Application {
       new ReportsController(new ReportsQueryService(queryPool)),
       // Rejestracja softphone'ów (PJSIP): best-effort — błąd nie przerywa rozmów (AGENTS.md).
       new SoftphoneController(new SoftphoneRegistrationService(config.sipHost ?? '127.0.0.1', config.sipPort ?? 5060)),
+      // Outbound origination przez AMI Action: Originate (best-effort, AGENTS.md).
+      new CallsController(new OutboundOriginateService(this.ami)),
     );
   }
 

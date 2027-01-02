@@ -111,6 +111,14 @@ export class AmiClient {
     for (const handler of this.handlers) handler(record);
   }
 
+  /**
+   * Wysyła surowy tekst akcji AMI (np. wygenerowany przez buildOriginateAction) na istniejącym połączeniu.
+   * Bez wyjątku: brak gniazda lub błąd zapisu = akcja po prostu nie wychodzi (best-effort, AGENTS.md).
+   */
+  sendRawAction(actionText: string): void {
+    this.write(actionText);
+  }
+
   private write(data: string): void {
     this.socket?.write(data);
   }

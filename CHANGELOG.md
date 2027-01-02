@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Outbound origination (iteracja 16): `apps/backend/src/calls/` — `originate-message.ts` (czysty builder
+  akcji AMI `Action: Originate`, CRLF, opcjonalny `Timeout`) + `originate-service.ts` (best-effort, bez wyjątku —
+  AGENTS.md) + `rest/calls-controller.ts` (transport-only, walidacja zod) + trasa `POST /api/v1/calls/originate`
+  w `RestServer`/`Application`; `AmiClient.sendRawAction` jako port wysyłki. 9 testów (4 budowniczy/serwis +
+  4 przez HTTP + 1 e2e przez fake AMI TCP server na localhost); live na prawdziwym Asterisku: SKIP (sandbox blokuje 5038).
+  Łącznie 85/85 zielone; frontend 4/4.
+### Added
 - Softphone/RTP (iteracja 8): `apps/backend/src/sip/` (budowniczy wiadomości SIP REGISTER + parser + `SipClient` UDP
   z Digest RFC 7616) i `SoftphoneRegistrationService`; trasa `POST /api/v1/sip/register` w Application.
   `apps/backend/src/rtp/rtp-packet.ts` — budowniczy i parser pakietu RTP (RFC 3551): poprawna 16-bit width timestamp,

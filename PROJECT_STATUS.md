@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 15)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 16)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -80,6 +80,13 @@
 - Etap 1 (RTP, budowniczy + parser pakietów): `apps/backend/src/rtp/rtp-packet.ts` — build→parse round-trip nagłówka
   RTP (RFC 3551: timestamp 16-bit; długość rozszerzenia w bajtach), 7 testów jednostkowych (w tym przez fake
   RTP echo server na localhost). Live end-to-end audio: SKIP (sandbox blokuje RTP) — nie zaliczone.
+- Etap 1 (outbound origination, iteracja 16): `apps/backend/src/calls/` — `originate-message.ts` (czysty builder
+  akcji AMI `Action: Originate` z CRLF, opcjonalny `Timeout`) + `originate-service.ts` (serwis przez port
+  `AmiActionTransport`; błąd wysyłki best-effort — bez wyjątku, AGENTS.md) + `CallsController` (transport-only,
+  walidacja zod) + trasa `POST /api/v1/calls/originate` w `RestServer`/`Application`. `AmiClient.sendRawAction`
+  wystawia surowy port wysyłki. 9 testów (4 buildera/serwisu + 4 przez HTTP + 1 e2e przez fake AMI TCP
+  na localhost: originate → `Action: Originate` z `Channel: PJSIP/101` trafia do fake servera).
+  Weryfikacja na żywym Asterisku: SKIP (sandbox blokuje 5038) — nie zaliczone. Łącznie 85/85 zielone.
 
 ## W toku
 - Nic — Etap 5 (monitoring + Grafana/Loki) zakończony na poziomie konfiguracji; runtime Grafana/Loki = SKIP (sandbox blokuje pull obrazów).

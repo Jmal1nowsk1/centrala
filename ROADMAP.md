@@ -28,6 +28,10 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
       `SipClient` UDP z Digest RFC 7616) + `SoftphoneRegistrationService` + `POST /api/v1/sip/register`
       w Application; 6 testów (4 message/client + 2 przez Application z fake SIP serverem na localhost).
       End-to-end na prawdziwym Asterisku: SKIP (sieć sandboxa blokuje 5060 z hosta) — nie zaliczone.
+- [x] Outbound origination: `src/calls/originate-message.ts` (czysty builder `Action: Originate`) +
+      `src/calls/originate-service.ts` (best-effort, wyjątki gaszone — AGENTS.md) + `rest/calls-controller.ts`
+      (zod) + trasa `POST /api/v1/calls/originate` w `RestServer`/`Application`; `AmiClient.sendRawAction`.
+      9 testów (4 budowniczy/serwis + 4 HTTP + 1 e2e przez fake AMI TCP na localhost); żywe AMI: SKIP — nie zaliczone.
 
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)
