@@ -49,6 +49,8 @@ import { ReportSummaryController } from '../rest/report-summary-controller.js';
 import { ReportSummaryQueryService } from '../rest/report-summary-query-service.js';
 import { DailyReportController } from '../rest/daily-report-controller.js';
 import { DailyReportQueryService } from '../rest/daily-report-query-service.js';
+import { HourlyReportController } from '../rest/hourly-report-controller.js';
+import { HourlyReportQueryService } from '../rest/hourly-report-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -268,6 +270,9 @@ export class Application {
       // Dzienny podział statystyki raportów (GET /api/v1/reports/daily): tylko odczyt SELECT —
       // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new DailyReportController(new DailyReportQueryService(queryPool)),
+      // Godzinowy podział statystyki raportów (GET /api/v1/reports/hourly): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new HourlyReportController(new HourlyReportQueryService(queryPool)),
     );
   }
 

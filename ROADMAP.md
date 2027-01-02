@@ -261,6 +261,18 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
          best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
          Łącznie 269/269 zielone.
 
+ - [x] Godzinowy podział statystyki raportów (iteracja 48): `validation.ts`
+         (`hourlyReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+         `rest/hourly-report-query-service.ts` (tylko odczyt: `queue_call_reports JOIN queues`,
+         `GROUP BY EXTRACT(HOUR FROM occurred_at AT TIME ZONE 'UTC')` — podział po godzinach 0–23
+         z licznikami answered/abandoned/other; komplementuje dzienny szereg `GET /api/v1/reports/daily`;
+         best-effort — błąd zapytania zwraca pustą listę, nie przerywa rozmów, AGENTS.md) +
+         `rest/hourly-report-controller.ts` (zod) +
+         trasa `GET /api/v1/reports/hourly` w `RestServer`/`Application`;
+         5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja + 1 brak filtrów + walidacja 400 +
+         best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
+         Łącznie 279/279 zielone.
+
  - [x] Dzienny podział statystyki raportów (iteracja 47): `validation.ts`
          (`dailyReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
          `rest/daily-report-query-service.ts` (tylko odczyt: `queue_call_reports JOIN queues`,

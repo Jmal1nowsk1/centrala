@@ -33,6 +33,7 @@ import type { OtherCallsController } from './other-calls-controller.js';
 import type { CallsReportController } from './calls-report-controller.js';
 import type { ReportSummaryController } from './report-summary-controller.js';
 import type { DailyReportController } from './daily-report-controller.js';
+import type { HourlyReportController } from './hourly-report-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -72,6 +73,7 @@ export class RestServer {
     private readonly callsReportController?: CallsReportController,
     private readonly reportSummaryController?: ReportSummaryController,
     private readonly dailyReportController?: DailyReportController,
+    private readonly hourlyReportController?: HourlyReportController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -137,6 +139,10 @@ export class RestServer {
     }
     if (this.dailyReportController && url.pathname === '/api/v1/reports/daily' && req.method === 'GET') {
       await this.dailyReportController.listDailyReports(req, res);
+      return;
+    }
+    if (this.hourlyReportController && url.pathname === '/api/v1/reports/hourly' && req.method === 'GET') {
+      await this.hourlyReportController.listHourlyReports(req, res);
       return;
     }
     if (this.softphoneController && url.pathname === '/api/v1/sip/register' && req.method === 'POST') {

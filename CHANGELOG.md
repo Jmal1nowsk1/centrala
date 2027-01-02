@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 ### Added
+- Godzinowy podział statystyki raportów (iteracja 48): `hourlyReportQuerySchema` (zod; `queue`/`from`/`to`
+  opcjonalne) + `hourly-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
+  `GROUP BY EXTRACT(HOUR FROM occurred_at AT TIME ZONE 'UTC')` — podział po godzinach 0–23 z licznikami
+  answered/abandoned/other; komplementuje dzienny szereg `GET /api/v1/reports/daily` i zbiorczą
+  statystykę `GET /api/v1/reports/summary`; best-effort — błąd zapytania zwraca pustą listę, nie przerywa
+  rozmów, AGENTS.md) + `hourly-report-controller.ts` (zod) + trasa `GET /api/v1/reports/hourly` w
+  `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja +
+  1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy); live na żywym Asterisku:
+  SKIP — nie zaliczone. Łącznie 279/279 zielone; frontend bez zmian (typecheck czysty).
 - Dzienny podział statystyki raportów (iteracja 47): `dailyReportQuerySchema` (zod; `queue`/`from`/`to`
   opcjonalne) + `daily-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
   `GROUP BY occurred_at::date` — szeregowy podział dzienny `answered/abandoned/other`; komplementuje
