@@ -70,6 +70,8 @@ import { AbandonRateQueryService } from '../rest/abandon-rate-query-service.js';
 import { AnswerRateQueryService } from '../rest/answer-rate-query-service.js';
 import { AnswerRateAlertsController } from '../rest/answer-rate-alerts-controller.js';
 import { AnswerRateAlertsQueryService } from '../rest/answer-rate-alerts-query-service.js';
+import { AbandonRateAlertsController } from '../rest/abandon-rate-alerts-controller.js';
+import { AbandonRateAlertsQueryService } from '../rest/abandon-rate-alerts-query-service.js';
 import { QueueRankingQueryService } from '../rest/queue-ranking-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
@@ -323,6 +325,9 @@ export class Application {
       // Alerty progowe wskaźnika odebrań (GET /api/v1/reports/answer-rate-alerts): tylko odczyt SELECT —
       // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new AnswerRateAlertsController(new AnswerRateAlertsQueryService(queryPool)),
+      // Alerty progowe wskaźnika porzuceń (GET /api/v1/reports/abandon-rate-alerts): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new AbandonRateAlertsController(new AbandonRateAlertsQueryService(queryPool)),
     );
   }
 
