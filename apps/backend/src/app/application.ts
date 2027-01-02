@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
 
 import { AmiClient } from '../ami/client.js';
+import type { AmiEventRecord } from '../ami/client.js';
 import { AmiEventStore } from '../ami/event-store.js';
 import { RealtimeService } from '../realtime/realtime-service.js';
 import { SocketIoGateway } from '../realtime/socket-io-gateway.js';
@@ -20,6 +21,8 @@ import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
 import { MetricsRegistry } from '../monitoring/metrics-registry.js';
+import { toCallState } from '../realtime/call-state.js';
+import { buildLokiPayload } from '../monitoring/loki-payload.js';
 import type { CallStateEvent } from '../realtime/call-state.js';
 import { renderPanelPage } from './panel.js';
 import { renderSupervisorPanel } from './supervisor-panel.js';
@@ -72,6 +75,7 @@ export class Application {
   private readonly realtime = new RealtimeService();
   private readonly gateway = new SocketIoGateway(this.realtime);
   private readonly metrics = new MetricsRegistry();
+  private readonly lokiUrl: string | null;
   private httpServer: http.Server | null = null;
 
   constructor(config: AppConfig) {
@@ -92,6 +96,9 @@ export class Application {
     this.metrics.register({ name: 'asterisk_events_received_total', help: 'Zdarzenia AMI wpłynęły do potoku', type: 'counter' });
     this.metrics.register({ name: 'asterisk_events_saved_total', help: 'Zdarzenia zapisane do PG (idempotentnie)', type: 'counter' });
     this.metrics.register({ name: 'queue_reports_derived_total', help: 'Wiersze raportów kolejek wyznaczone z DialEnd', type: 'counter' });
+
+    // Etap 5 (Loki): opcjonalny adres push API. Brak lub awaria = tylko degradacja logów, rozmowy żyją dalej.
+    this.lokiUrl = config.lokiUrl === undefined ? null : config.lokiUrl;
 
     // Potok zdarzeń: zapis do PG jest idempotentny (ON CONFLICT DO NOTHING); wyjątki są gaszone,
     // żeby awaria zapisu nigdy nie przeniosła się na trwającą rozmowę w Asterisku.
@@ -116,6 +123,7 @@ export class Application {
       } catch {
         // Rozgłoszenie jest transportem; jego awaria nie może przerwać rozmów (AGENTS.md).
       }
+      this.pushToLoki(record);
     });
 
     // Kontrolery REST: gdy baza nie jest skonfigurowana, zwracają puste wyniki (degradacja), nie błąd 500.
@@ -213,6 +221,24 @@ export class Application {
     }
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'not_found' }));
+  }
+
+  /**
+   * Wysyła zdarzenie do Loki (Etap 5). Best-effort: każdy błąd jest gaszony,
+   * bo logi nie mogą przerywać rozmów (AGENTS.md). Zwraca false, gdy wysyłka nie powiodła się.
+   */
+  private async pushToLoki(record: AmiEventRecord): Promise<boolean> {
+    if (this.lokiUrl === null) return true;
+    try {
+      const res = await fetch(this.lokiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildLokiPayload([toCallState(record)], record.receivedAt)),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
   }
 
   /** Statystyki kolejek dla panelu kierownika: agregacja answered/abandoned/other per kolejka. */

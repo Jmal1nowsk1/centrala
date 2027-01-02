@@ -13,6 +13,8 @@ export const appConfigSchema = z.object({
   restPort: z.coerce.number().int().positive(),
   /** Opcjonalny connectionString Postgresa; brak = pominięcie persystencji (rozmowy nie przerywamy). */
   databaseUrl: z.string().min(1).optional(),
+  /** Opcjonalny adres Loki push API (Etap 5 — logi do Loki). Brak = logi pomijane, rozmowy działają dalej. */
+  lokiUrl: z.string().min(1).optional(),
 });
 
 export type AppConfig = z.infer<typeof appConfigSchema>;
@@ -26,5 +28,6 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     panelPort: env.PANEL_PORT ?? 3000,
     restPort: env.REST_PORT ?? 3001,
     databaseUrl: env.DATABASE_URL,
+    lokiUrl: env.LOKI_URL,
   });
 }

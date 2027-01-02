@@ -32,5 +32,30 @@ services:
       - "6379:6379"
     restart: unless-stopped
 
+  # Etap 5 — monitoring (Profiles: `monitoring`). Domyślny `docker compose up` ich nie uruchamia,
+  # więc awaria monitoringu nigdy nie dotyka potoku telefony (AGENTS.md).
+  # Uwaga: w tym środowisku pull z Docker Hub jest zablokowany — konfiguracja tylko w repo.
+  loki:
+    image: grafana/loki:2.9.15
+    profiles: ["monitoring"]
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/config.yml
+    volumes:
+      - ./infrastructure/monitoring/loki/config.yml:/etc/loki/config.yml:ro
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    profiles: ["monitoring"]
+    ports:
+      - "3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-changeme}
+    volumes:
+      - ./infrastructure/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    restart: unless-stopped
+
 volumes:
   pgdata:

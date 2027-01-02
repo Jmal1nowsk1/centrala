@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 ### Added
+- Etap 5 (Grafana/Loki, iteracja 15): `apps/backend/src/monitoring/loki-payload.ts` — czysty builder payloadu Loki
+  (push API: streams + etykiety event/channel, znaczniki nanosekundowe); `Application.pushToLoki` wysyła logi
+  best-effort (błąd gaszony — AGENTS.md). Konfiguracja kontenerów w `infrastructure/monitoring/`
+  (loki/config.yml + grafana provisioning + dashboard JSON), w docker-compose za profilem `monitoring`
+  — domyślny start nietknięty. 4 nowe testy (łącznie 53/53 zielone); runtime Grafana/Loki: SKIP — sandbox blokuje pull.
+### Added
 - Etap 5 (panel kierownika, iteracja 14): `apps/backend/src/app/supervisor-panel.ts` — czysty render HTML panelu
   kierownika (tabela `#queue-stats`: kolumny Odebrane/Porzucone/Inne/Razem, escapowanie nazw kolejek);
   trasa `GET /supervisor` w Application agreguje answered/abandoned/other per kolejka z `queue_call_reports`,

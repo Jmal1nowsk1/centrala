@@ -78,7 +78,11 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
       trasa `GET /supervisor` w Application — agregacja answered/abandoned/other per kolejka
       z `queue_call_reports`, wyjątek gaszony (degradacja, AGENTS.md). 4 testy jednostkowe + 1 integracyjny HTTP;
       weryfikacja end-to-end na prawdziwym PG: GET /supervisor → 200 + nazwa kolejki w HTML.
-- [ ] Grafana (dashboardy) + Loki (logi) — konfiguracja kontenerów; pending
+- [x] Grafana (dashboardy) + Loki (logi) — konfiguracja kontenerów: `infrastructure/monitoring/`
+      (loki/config.yml, grafana provisioning datasource+dashboard JSON); w docker-compose pod profilem
+      `monitoring` (domyślny start nietknięty — awaria monitoringu nie przerywa rozmów).
+      Uwaga: w tym środowisku pull obrazów z Docker Hub zablokowany → runtime Grafana/Loki = SKIP (nie zaliczone).
+      Kod wysyłki logów: `apps/backend/src/monitoring/loki-payload.ts` (czysty builder payloadu Loki, 4 testy).
 
 ## Status markerów
 - ✅ done | 🔄 in progress | ⏳ pending

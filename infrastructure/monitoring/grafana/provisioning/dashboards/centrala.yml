@@ -1,0 +1,8 @@
+# Provider dashboardów Grafany (Etap 5 — monitoring). Katalog dashboardów: /var/lib/grafana/dashboards.
+apiVersion: 1
+providers:
+  - name: centrala
+    folder: Centrala
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

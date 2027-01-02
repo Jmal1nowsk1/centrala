@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 14)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 15)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -65,8 +65,15 @@
   (łącznie 47/47). Weryfikacja end-to-end na prawdziwym PG: GET /supervisor → 200 + nazwa kolejki w HTML.
   Grafana/Loki: pending (konfiguracja kontenerów).
 
+- Etap 5 (Grafana/Loki, iteracja 15): `apps/backend/src/monitoring/loki-payload.ts` — czysty builder payloadu Loki
+  (format push API: streams z etykietami event/channel + znaczniki nanosekundowe), 4 testy (w tym przez fake
+  Loki push server na localhost). `Application.pushToLoki` wysyła logi best-effort (błąd gaszony — AGENTS.md).
+  Konfiguracja kontenerów w `infrastructure/monitoring/` (loki/config.yml, grafana provisioning + dashboard JSON),
+  w docker-compose za profilem `monitoring` — domyślny start i potok telefony nietknięte. Runtime Grafana/Loki:
+  SKIP (sandbox blokuje pull obrazów) — nie zaliczone. `docker compose config` + walidacja JSON/YAML: zielone.
+
 ## W toku
-- Grafana/Loki (konfiguracja kontenerów monitoringu) — pending w Etapie 5.
+- Nic — Etap 5 (monitoring + Grafana/Loki) zakończony na poziomie konfiguracji; runtime Grafana/Loki = SKIP (sandbox blokuje pull obrazów).
 
 ## Oczekujące (kolejne kroki)
 - Rejestracja softphone'ów (PJSIP 101/102) i test połączenia 101→102 (wymaga klienta SIP z auth).
