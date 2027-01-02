@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 32)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 33)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -109,6 +109,13 @@
   rozmów, AGENTS.md) + `rest/create-queue-controller.ts` (zod; `name` wymagane, `strategy` opcjonalne) +
   trasa `POST /api/v1/queues` w `RestServer`/`Application`. 6 testów (3 serwisu + 1 HTTP przez prawdziwy serwer
   + 2 walidacyjne przez kontroler). Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 204/204 zielone (frontend 4/4).
+
+- Etap 1 (usuwanie kolejki, iteracja 33): `apps/backend/src/queues/delete-queue-service.ts` — weryfikacja istnienia
+  kolejki w `queues` + DELETE z `queue_members`, `queue_call_reports` i `queues` (FK-safe; best-effort — błąd
+  zapisu gaszony; dotyczy wyłącznie przyszłych rozmów, AGENTS.md) +
+  `rest/delete-queue-controller.ts` (zod; `name` wymagane) + trasa `POST /api/v1/queues/delete` w
+  `RestServer`/`Application`. 6 testów (3 serwisu + 1 HTTP przez prawdziwy serwer + 2 walidacyjne przez
+  kontroler). Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 210/210 zielone (frontend 4/4).
 
 - Etap 1 (transfer rozmowy, iteracja 26): `apps/backend/src/calls/transfer-message.ts` — czysty builder
   akcji AMI `Redirect` do kontekstu `transfer` (standardowy wzorzec Asterisk, bo AMI nie ma akcji `Transfer`)

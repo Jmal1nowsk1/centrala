@@ -137,6 +137,13 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
         6 testów (3 serwisu + 1 HTTP przez prawdziwy serwer + 2 walidacyjne przez kontroler);
         live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 204/204 zielone.
 
+- [x] Usuwanie kolejki (iteracja 33): `src/queues/delete-queue-service.ts` (weryfikacja istnienia kolejki +
+         DELETE z `queue_members`/`queue_call_reports`/`queues` — FK-safe; best-effort — błąd zapisu gaszony,
+         dotyczy wyłącznie przyszłych rozmów, AGENTS.md) + `rest/delete-queue-controller.ts` (zod; `name` wymagane) +
+         trasa `POST /api/v1/queues/delete` w `RestServer`/`Application`;
+         6 testów (3 serwisu + 1 HTTP przez prawdziwy serwer + 2 walidacyjne przez kontroler);
+         live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 210/210 zielone.
+
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)
   - [x] Parser ramek AMI + klient TCP (login, reconnect, reconnect pending timer)
