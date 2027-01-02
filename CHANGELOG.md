@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Dodawanie członka do kolejki (iteracja 30): `apps/backend/src/queues/add-queue-member-service.ts` —
+  weryfikacja istnienia kolejki w `queues` + INSERT do `queue_members` (best-effort — błąd zapisu
+  gaszony, `ok:false`; insert dotyczy wyłącznie przyszłych rozmów, AGENTS.md) +
+  `rest/add-queue-member-controller.ts` (zod; `queue` i `endpoint` wymagane) +
+  trasa `POST /api/v1/queues/members` w `RestServer`/`Application`.
+  6 testów (3 serwisu + 1 HTTP przez prawdziwy serwer + 2 walidacyjne przez kontroler);
+  live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 191/191 zielone; frontend 4/4 bez zmian.
 - Podgląd członków kolejki (iteracja 29): `apps/backend/src/rest/queue-members-query-service.ts` — czyste zapytanie
   SELECT do `queue_members` JOIN `queues` (tylko odczyt — nie dotyka trwających rozmów, AGENTS.md) +
   `rest/queue-members-controller.ts` (zod; filtr `queue` + `limit`) + trasa `GET /api/v1/queues/members`

@@ -19,6 +19,8 @@ import { QueuesController } from '../rest/queues-controller.js';
 import { QueuesQueryService } from '../rest/queues-query-service.js';
 import { QueueMembersController } from '../rest/queue-members-controller.js';
 import { QueueMembersQueryService } from '../rest/queue-members-query-service.js';
+import { AddQueueMemberController } from '../rest/add-queue-member-controller.js';
+import { AddQueueMemberService } from '../queues/add-queue-member-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -193,6 +195,9 @@ export class Application {
       new UnconferenceController(new UnconferenceService(this.ami)),
       // Członkowie kolejki (GET /api/v1/queues/members): tylko odczyt SELECT — nie przerywa rozmów (AGENTS.md).
       new QueueMembersController(new QueueMembersQueryService(queryPool)),
+      // Dodawanie członka do kolejki (POST /api/v1/queues/members): insert do queue_members
+      // dotyczy wyłącznie przyszłych rozmów; best-effort — błąd zapisu nie przerywa rozmów (AGENTS.md).
+      new AddQueueMemberController(new AddQueueMemberService(queryPool)),
     );
   }
 

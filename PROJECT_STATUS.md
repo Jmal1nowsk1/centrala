@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 29)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 30)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -89,6 +89,13 @@
   `rest/queue-members-controller.ts` (zod; filtr `queue` + `limit`) + trasa `GET /api/v1/queues/members`
   w `RestServer`/`Application`. 3 testy (1 HTTP przez prawdziwy serwer + 2 walidacyjne przez kontroler).
   Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 185/185 zielone (frontend 4/4).
+
+- Etap 1 (dodawanie członka kolejki, iteracja 30): `apps/backend/src/queues/add-queue-member-service.ts` — weryfikacja
+  istnienia kolejki w `queues` + INSERT do `queue_members` (best-effort — błąd zapisu gaszony; insert
+  dotyczy wyłącznie przyszłych rozmów, AGENTS.md) + `rest/add-queue-member-controller.ts` (zod; `queue`
+  i `endpoint` wymagane) + trasa `POST /api/v1/queues/members` w `RestServer`/`Application`.
+  6 testów (3 serwisu + 1 HTTP przez prawdziwy serwer + 2 walidacyjne przez kontroler).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 191/191 zielone (frontend 4/4).
 
 - Etap 1 (transfer rozmowy, iteracja 26): `apps/backend/src/calls/transfer-message.ts` — czysty builder
   akcji AMI `Redirect` do kontekstu `transfer` (standardowy wzorzec Asterisk, bo AMI nie ma akcji `Transfer`)
