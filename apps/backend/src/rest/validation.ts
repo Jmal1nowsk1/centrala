@@ -81,6 +81,7 @@ export type QueueMembersQuery = z.infer<typeof queueMembersQuerySchema>;
 export const memberStatusQuerySchema = z.object({
   queue: z.string().min(1).max(128).optional(),
   endpoint: z.string().min(1).max(128).optional(),
+  paused: z.enum(['true', 'false']).optional(),
 });
 
 export type MemberStatusQuery = z.infer<typeof memberStatusQuerySchema>;

@@ -15,6 +15,7 @@ export class MemberStatusController {
     const parsed = memberStatusQuerySchema.safeParse({
       queue: url.searchParams.get('queue') ?? undefined,
       endpoint: url.searchParams.get('endpoint') ?? undefined,
+      paused: url.searchParams.get('paused') ?? undefined,
     });
 
     if (!parsed.success) {

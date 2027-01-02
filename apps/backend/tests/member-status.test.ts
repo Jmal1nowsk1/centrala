@@ -97,6 +97,25 @@ test('oba filtry (queue + endpoint) są parametryzowane', async () => {
   assert.deepEqual(pool.lastParams, ['sales', 'PJSIP/102']);
 });
 
+test('filtr paused buduje parametryzowany SQL (warunek boolean)', async () => {
+  const pool = new FakePool();
+  const controller = new MemberStatusController(new MemberStatusQueryService(pool));
+  const res = fakeRes();
+
+  await controller.listMemberStatus({ url: '/api/v1/queues/members/status?paused=false' } as never, res as unknown as import('node:http').ServerResponse);
+  assert.equal(res.statusCode, 200);
+  assert.match(pool.lastSql, /m\.paused = \$1::boolean/);
+  assert.deepEqual(pool.lastParams, ['false']);
+});
+
+test('paused spoza zakresu (np. "1") → 400 (walidacja zod)', async () => {
+  const controller = new MemberStatusController(new MemberStatusQueryService(new FakePool()));
+  const res = fakeRes();
+
+  await controller.listMemberStatus({ url: '/api/v1/queues/members/status?paused=1' } as never, res as unknown as import('node:http').ServerResponse);
+  assert.equal(res.statusCode, 400);
+});
+
 test('brak filtrów: zapytanie bez WHERE (wszyscy członkowie)', async () => {
   const pool = new FakePool();
   const controller = new MemberStatusController(new MemberStatusQueryService(pool));

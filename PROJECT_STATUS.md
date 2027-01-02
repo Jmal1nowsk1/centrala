@@ -1,6 +1,11 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 37)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 38)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (filtr `paused` w podglądzie stanu członków, iteracja 38): `rest/validation.ts`
+  (`memberStatusQuerySchema.paused`, enum `true|false`) + `rest/member-status-query-service.ts` (warunek
+  `m.paused = $n::boolean`, parametryzowany; tylko odczyt, rozmowy nietknięte, AGENTS.md) +
+  `rest/member-status-controller.ts` transmituje `paused`. 2 nowe testy (SQL/parametryzacja + walidacja 400).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 229/229 zielone (frontend 4/4).
 - Etap 1 (podgląd stanu członków kolejki, iteracja 37): `apps/backend/src/rest/member-status-query-service.ts` —
   tylko odczyt SELECT `queue_members JOIN queues` z opcjonalnymi filtrami `queue`/`endpoint` (SQL
   parametryzowany; nie dotyka trwających rozmów, AGENTS.md) + `rest/member-status-controller.ts`

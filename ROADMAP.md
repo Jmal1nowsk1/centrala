@@ -170,6 +170,12 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
        6 testów (1 HTTP przez prawdziwy serwer + 3 SQL/parametryzacja + 1 walidacja 400 + 1 best-effort przy
        awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 227/227 zielone.
 
+- [x] Filtr `paused` w podglądzie stanu członków (iteracja 38): `validation.ts` (`memberStatusQuerySchema.paused`,
+       enum `true|false`) + `rest/member-status-query-service.ts` (warunek `m.paused = $n::boolean`, parametryzowany;
+       tylko odczyt — nie dotyka trwających rozmów, AGENTS.md) + kontroler transmituje `paused`;
+       2 nowe testy (SQL/parametryzacja + walidacja 400); live na żywym Asterisku: SKIP — nie zaliczone.
+       Łącznie 229/229 zielone.
+
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)
   - [x] Parser ramek AMI + klient TCP (login, reconnect, reconnect pending timer)

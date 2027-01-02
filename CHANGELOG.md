@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- Filtr `paused` w podglądzie stanu członków (iteracja 38): `memberStatusQuerySchema` (zod; `paused` enum `true|false`,
+  opcjonalny) + `member-status-query-service.ts` (warunek `m.paused = $n::boolean`, parametryzowany; tylko odczyt —
+  nie dotyka trwających rozmów, AGENTS.md) + `member-status-controller.ts` transmituje `paused` z query string;
+  trasa `GET /api/v1/queues/members/status` obsługuje filtr. 2 nowe testy (1 SQL/parametryzacja + 1 walidacja 400);
+  live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 229/229 zielone; frontend 4/4 bez zmian.
 - Podgląd stanu członków kolejki (iteracja 37): `apps/backend/src/rest/member-status-query-service.ts` —
   czysty odczyt `queue_members JOIN queues` (filtry `queue`/`endpoint`, SQL parametryzowany; tylko SELECT —
   nie dotyka trwających rozmów, AGENTS.md) + `rest/member-status-controller.ts` (zod; `queue`/`endpoint` opcjonalne;

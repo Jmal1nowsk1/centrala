@@ -20,6 +20,10 @@ export class MemberStatusQueryService {
       params.push(query.endpoint);
       conditions.push(`m.endpoint = $${params.length}`);
     }
+    if (query.paused !== undefined) {
+      params.push(query.paused);
+      conditions.push(`m.paused = $${params.length}::boolean`);
+    }
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const sql =
