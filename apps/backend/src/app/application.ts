@@ -19,6 +19,7 @@ import { QueuesQueryService } from '../rest/queues-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
+import { MetricsRegistry } from '../monitoring/metrics-registry.js';
 import type { CallStateEvent } from '../realtime/call-state.js';
 import { renderPanelPage } from './panel.js';
 import type { AppConfig } from './config.js';
@@ -68,6 +69,7 @@ export class Application {
   private readonly rest: RestServer;
   private readonly realtime = new RealtimeService();
   private readonly gateway = new SocketIoGateway(this.realtime);
+  private readonly metrics = new MetricsRegistry();
   private httpServer: http.Server | null = null;
 
   constructor(config: AppConfig) {
@@ -83,14 +85,29 @@ export class Application {
       secret: config.amiSecret,
     });
 
+    // Metryki Prometheus (Etap 5): liczniki zdarzeń potoku — rejestr jest czysty, więc jego
+    // obecność/brak nigdy nie wpływa na trwające rozmowy (AGENTS.md).
+    this.metrics.register({ name: 'asterisk_events_received_total', help: 'Zdarzenia AMI wpłynęły do potoku', type: 'counter' });
+    this.metrics.register({ name: 'asterisk_events_saved_total', help: 'Zdarzenia zapisane do PG (idempotentnie)', type: 'counter' });
+    this.metrics.register({ name: 'queue_reports_derived_total', help: 'Wiersze raportów kolejek wyznaczone z DialEnd', type: 'counter' });
+
     // Potok zdarzeń: zapis do PG jest idempotentny (ON CONFLICT DO NOTHING); wyjątki są gaszone,
     // żeby awaria zapisu nigdy nie przeniosła się na trwającą rozmowę w Asterisku.
     this.ami.onEvent((record) => {
-      if (this.store !== null) void this.store.save(record).catch(() => undefined);
+      this.metrics.increment('asterisk_events_received_total', { event: record.event });
+      if (this.store !== null) {
+        void this.store
+          .save(record)
+          .then(() => this.metrics.increment('asterisk_events_saved_total', { event: record.event }))
+          .catch(() => undefined);
+      }
       // Etap 4: z DialEnd wyprowadzamy wiersz raportu kolejki (idempotentny — ON CONFLICT DO NOTHING).
       if (this.reportWriter !== null) {
         const derived = deriveQueueReport(record);
-        if (derived !== null) void this.reportWriter.write(derived).catch(() => undefined);
+        if (derived !== null) {
+          this.metrics.increment('queue_reports_derived_total', { outcome: derived.outcome });
+          void this.reportWriter.write(derived).catch(() => undefined);
+        }
       }
       try {
         this.realtime.publish(record);
@@ -167,6 +184,12 @@ export class Application {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'not_found' }));
       }
+      return;
+    }
+    if (url.pathname === '/metrics' && req.method === 'GET') {
+      // Eksposition format (text/plain; version=0.0.4) — zgodny z Prometheus scrape.
+      res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4; charset=utf-8' });
+      res.end(this.metrics.render());
       return;
     }
     if (url.pathname.startsWith('/api/v1/')) {

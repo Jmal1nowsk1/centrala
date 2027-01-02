@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 ### Added
+- Etap 5 (monitoring, iteracja 13): `apps/backend/src/monitoring/metrics-registry.ts` — czysty rejestr metryk
+  (format ekspozycji Prometheus: `# HELP`/`# TYPE`, etykiety sortowane); `Application` wystawia `GET /metrics`
+  (text/plain; version=0.0.4) i zwiększa liczniki potoku zdarzeń (`asterisk_events_received_total{event}`,
+  `asterisk_events_saved_total{event}`, `queue_reports_derived_total{outcome}`). 7 testów (6 jednostkowych + 1 HTTP),
+  wszystkie zielone. Grafana/Loki: pending.
+### Added
 - Etap 4 (job-worker, iteracja 12): `apps/job-worker` — osobny proces konsumujący `asterisk_events`:
   `pipeline.ts` (poll: reader → classifier → webhook CRM → BullMQ), `main.ts` (pętla + SIGINT/SIGTERM),
   `queue-event-classifier.ts` (czysta klasyfikacja DialEnd → payload answered/abandoned/other),

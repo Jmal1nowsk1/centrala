@@ -67,7 +67,13 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
       przerywa potoku (AGENTS.md). Watermark = max(id) gwarantuje brak duplikatów przy restarcie.
       19 testów jednostkowych (fake pool/queue), wszystkie zielone. Weryfikacja end-to-end na żywej infra
       (PG + Redis + serwer przechwytujący webhooki): DialEnd → webhook HTTP 204 + job w Redis; żywe AMI: SKIP.
-### Etap 5 — Monitoring (Prometheus/Grafana/Loki) + testy SIPp/end-to-end ⏳
+### Etap 5 — Monitoring (Prometheus/Grafana/Loki) + testy SIPp/end-to-end 🔄
+- [x] Rejestr metryk `apps/backend/src/monitoring/metrics-registry.ts`: czysty counter registry
+      (rejestracja + accumulators + render w formacie ekspozycji Prometheus, etykiety sortowane).
+      6 testów jednostkowych; `GET /metrics` w Application zwraca `text/plain; version=0.0.4`.
+      1 test integracyjny (HTTP). Potok zdarzeń zwiększa liczniki: `asterisk_events_received_total{event}`,
+      `asterisk_events_saved_total{event}`, `queue_reports_derived_total{outcome}`.
+- [ ] Grafana (dashboardy) + Loki (logi) — konfiguracja kontenerów; pending
 
 ## Status markerów
 - ✅ done | 🔄 in progress | ⏳ pending

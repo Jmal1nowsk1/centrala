@@ -52,6 +52,31 @@ test('Application: start serwuje panel + REST + bundle (graceful degradation)', 
   }
 });
 
+test('Application: GET /metrics zwraca eksposition w formacie tekstowym (Etap 5)', async () => {
+  const app = new Application({
+    amiHost: '127.0.0.1',
+    amiPort: 5038,
+    amiUsername: 'backend',
+    amiSecret: 'changeme',
+    panelPort: 0,
+    restPort: 0,
+  });
+  const server = await app.start();
+  const addr = server.address();
+  assert.ok(addr !== null && typeof addr === 'object');
+  const base = `http://127.0.0.1:${addr.port}`;
+  try {
+    const res = await fetch(`${base}/metrics`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') ?? '', /^text\/plain/);
+    const body = await res.text();
+    // Rejestr startuje pusty; format ekspozycji wymaga co najmniej końcówki z nowliną.
+    assert.ok(body.endsWith('\n'));
+  } finally {
+    await app.stop();
+  }
+});
+
 test('Application: stop() nie rzuca i zwalnia gniazda', async () => {
   const app = new Application({
     amiHost: '127.0.0.1',

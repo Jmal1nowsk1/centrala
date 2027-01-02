@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-01 (iteracja 11)
+# PROJECT_STATUS — stan na 2027-01-01 (iteracja 13)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -51,6 +51,13 @@
   `main.ts` (pętla poll + SIGINT/SIGTERM). 19 testów jednostkowych (fake pool/queue/HTTP), wszystkie zielone.
   Weryfikacja end-to-end na żywej infra (PG + Redis + serwer przechwytujący webhooki): DialEnd → webhook HTTP 204 + job w Redis `bull:queue-events`.
   End-to-end z żywym AMI (Asterisk): SKIP (sieć sandboxa blokuje 5038) — nie zaliczone.
+
+- Etap 5 (monitoring, iteracja 13): `apps/backend/src/monitoring/metrics-registry.ts` — czysty rejestr metryk
+  (rejestracja + accumulators + render w formacie ekspozycji Prometheus, etykiety sortowane, brak I/O).
+  `Application` wystawia `GET /metrics` (text/plain; version=0.0.4) i zwiększa liczniki w potoku zdarzeń:
+  `asterisk_events_received_total{event}`, `asterisk_events_saved_total{event}`, `queue_reports_derived_total{outcome}`.
+  7 testów (6 jednostkowych rejestru + 1 integracyjny HTTP), wszystkie zielone (łącznie 42/42).
+  Grafana/Loki: pending (konfiguracja kontenerów).
 
 ## W toku
 - Panel kierownika / supervisor view (kolejki, statystyki w czasie rzeczywistym) — planowane w Etapie 5.
