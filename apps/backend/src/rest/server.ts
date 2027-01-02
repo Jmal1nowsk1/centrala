@@ -27,6 +27,7 @@ import type { MemberStatusController } from './member-status-controller.js';
 import type { MemberSummaryController } from './member-summary-controller.js';
 import type { AvailableMembersController } from './available-members-controller.js';
 import type { UnavailableMembersController } from './unavailable-members-controller.js';
+import type { AbandonedCallsController } from './abandoned-calls-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -60,6 +61,7 @@ export class RestServer {
     private readonly memberSummaryController?: MemberSummaryController,
     private readonly availableMembersController?: AvailableMembersController,
     private readonly unavailableMembersController?: UnavailableMembersController,
+    private readonly abandonedCallsController?: AbandonedCallsController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -101,6 +103,10 @@ export class RestServer {
     }
     if (this.reportsController && url.pathname === '/api/v1/reports/queues' && req.method === 'GET') {
       await this.reportsController.list(req, res);
+      return;
+    }
+    if (this.abandonedCallsController && url.pathname === '/api/v1/reports/abandoned-calls' && req.method === 'GET') {
+      await this.abandonedCallsController.listAbandonedCalls(req, res);
       return;
     }
     if (this.softphoneController && url.pathname === '/api/v1/sip/register' && req.method === 'POST') {

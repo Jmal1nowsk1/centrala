@@ -103,3 +103,11 @@ export const unavailableMembersQuerySchema = z.object({
 });
 
 export type UnavailableMembersQuery = z.infer<typeof unavailableMembersQuerySchema>;
+
+export const abandonedCallsQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export type AbandonedCallsQuery = z.infer<typeof abandonedCallsQuerySchema>;

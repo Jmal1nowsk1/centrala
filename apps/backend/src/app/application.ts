@@ -37,6 +37,8 @@ import { AvailableMembersController } from '../rest/available-members-controller
 import { AvailableMembersQueryService } from '../rest/available-members-query-service.js';
 import { UnavailableMembersController } from '../rest/unavailable-members-controller.js';
 import { UnavailableMembersQueryService } from '../rest/unavailable-members-query-service.js';
+import { AbandonedCallsController } from '../rest/abandoned-calls-controller.js';
+import { AbandonedCallsQueryService } from '../rest/abandoned-calls-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -238,6 +240,9 @@ export class Application {
       // Podgląd niedostępnych (wstrzymanych) członków kolejki (GET /api/v1/queues/members/unavailable):
       // tylko odczyt SELECT — nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new UnavailableMembersController(new UnavailableMembersQueryService(queryPool)),
+      // Szczegóły porzuconych rozmów (GET /api/v1/reports/abandoned-calls): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new AbandonedCallsController(new AbandonedCallsQueryService(queryPool)),
     );
   }
 

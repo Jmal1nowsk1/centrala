@@ -1,6 +1,15 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 41)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 42)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (lista szczegółowa porzuconych rozmów, iteracja 42): `rest/validation.ts`
+  (`abandonedCallsQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+  `rest/abandoned-calls-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`, warunek
+  `outcome = 'abandoned'`; komplementuje agregację `GET /api/v1/reports/queues`; best-effort — błąd zapytania
+  zwraca pustą listę, rozmowy nietknięte, AGENTS.md) + `rest/abandoned-calls-controller.ts` (zod) + trasa
+  `GET /api/v1/reports/abandoned-calls` w `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer +
+  1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 249/249 zielone (frontend 4/4 bez zmian,
+  typecheck czysty).
 - Etap 1 (podgląd niedostępnych/wstrzymanych członków kolejki, iteracja 41): `rest/validation.ts`
   (`unavailableMembersQuerySchema`; `queue` opcjonalny) + `rest/unavailable-members-query-service.ts` (tylko odczyt
   `queue_members JOIN queues`, warunek `COALESCE(m.paused, false)` — komplementuje widok `available` z

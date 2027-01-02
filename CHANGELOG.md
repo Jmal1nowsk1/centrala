@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Lista szczegółowa porzuconych rozmów (iteracja 42): `abandonedCallsQuerySchema` (zod; `queue`/`from`/`to`
+  opcjonalne) + `abandoned-calls-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`, warunek
+  `outcome = 'abandoned'`; komplementuje agregację `GET /api/v1/reports/queues`; best-effort — błąd zapytania
+  zwraca pustą listę, nie przerywa rozmów, AGENTS.md) + `abandoned-calls-controller.ts` (zod) + trasa
+  `GET /api/v1/reports/abandoned-calls` w `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer +
+  1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy); live na żywym
+  Asterisku: SKIP — nie zaliczone. Łącznie 249/249 zielone; frontend 4/4 bez zmian.
 - Podgląd niedostępnych (wstrzymanych) członków kolejki (iteracja 41): `unavailableMembersQuerySchema` (zod;
   `queue` opcjonalny) + `unavailable-members-query-service.ts` (tylko odczyt `queue_members JOIN queues`,
   warunek `COALESCE(m.paused, false)` — komplementuje widok `available` z iteracji 40; best-effort — błąd
