@@ -65,6 +65,8 @@ import { BusinessHoursReportController } from '../rest/business-hours-report-con
 import { BusinessHoursReportQueryService } from '../rest/business-hours-report-query-service.js';
 import { QueueRankingController } from '../rest/queue-ranking-controller.js';
 import { AnswerRateController } from '../rest/answer-rate-controller.js';
+import { AbandonRateController } from '../rest/abandon-rate-controller.js';
+import { AbandonRateQueryService } from '../rest/abandon-rate-query-service.js';
 import { AnswerRateQueryService } from '../rest/answer-rate-query-service.js';
 import { QueueRankingQueryService } from '../rest/queue-ranking-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
@@ -313,6 +315,9 @@ export class Application {
       // Wskaźnik odebrań answer rate (GET /api/v1/reports/answer-rate): tylko odczyt SELECT —
       // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new AnswerRateController(new AnswerRateQueryService(queryPool)),
+      // Wskaźnik porzuceń abandon rate (GET /api/v1/reports/abandon-rate): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new AbandonRateController(new AbandonRateQueryService(queryPool)),
     );
   }
 

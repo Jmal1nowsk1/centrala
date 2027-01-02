@@ -1,6 +1,20 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 56)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 57)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (wskaźnik porzuceń abandon rate, iteracja 57): `rest/validation.ts`
+  (`abandonRateQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+  `rest/abandon-rate-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues` —
+  liczniki answered/abandoned/other/total oraz abandonRate = abandoned/total, 0 gdy brak
+  rozmów; komplementuje wskaźnik odebrań `GET /api/v1/reports/answer-rate` oraz per-queue
+  `GET /api/v1/reports/queues`, zbiorcze `GET /api/v1/reports/summary`, `GET /api/v1/reports/daily`,
+  `GET /api/v1/reports/hourly`, `GET /api/v1/reports/monthly`, `GET /api/v1/reports/weekly`,
+  `GET /api/v1/reports/quarterly`, `GET /api/v1/reports/yearly`, `GET /api/v1/reports/day-of-week`,
+  `GET /api/v1/reports/business-hours` i `GET /api/v1/reports/queue-ranking`; best-effort — błąd zapytania
+  zwraca zerowe liczniki, rozmowy nietknięte, AGENTS.md) + `rest/abandon-rate-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/abandon-rate` w `RestServer`/`Application`. 5 testów (1 HTTP przez
+  prawdziwy serwer + 1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 + 1 best-effort przy
+  awarii bazy). Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 324/324 zielone (frontend
+  bez zmian, typecheck czysty).
 - Etap 1 (wskaźnik odebrań answer rate, iteracja 56): `rest/validation.ts`
   (`answerRateQuerySchema`; `queue`/`from`/`to` opcjonalne) +
   `rest/answer-rate-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues` —

@@ -223,3 +223,11 @@ export const answerRateQuerySchema = z.object({
 });
 
 export type AnswerRateQuery = z.infer<typeof answerRateQuerySchema>;
+
+export const abandonRateQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export type AbandonRateQuery = z.infer<typeof abandonRateQuerySchema>;
