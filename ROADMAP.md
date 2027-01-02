@@ -54,6 +54,12 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
        + `rest/recording-controller.ts` (zod) + trasa `POST /api/v1/calls/record` w `RestServer`/`Application`;
        8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
        live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 119/119 zielone.
+- [x] Przekierowanie rozmowy: `src/calls/redirect-message.ts` (czysty builder `Action: Redirect`:
+       kanał + Exten + opcjonalny `Context`) + `redirect-service.ts` (`RedirectService.redirect`,
+       best-effort — wyjątek gaszony, AGENTS.md) + `rest/redirect-controller.ts` (zod) +
+       trasa `POST /api/v1/calls/redirect` w `RestServer`/`Application`;
+       8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
+       live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 127/127 zielone.
 
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)

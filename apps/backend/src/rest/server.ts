@@ -9,6 +9,7 @@ import type { CampaignsController } from './campaigns-controller.js';
 import type { IvrController } from './ivr-controller.js';
 import type { CallbacksController } from './callbacks-controller.js';
 import type { RecordingController } from './recording-controller.js';
+import type { RedirectController } from './redirect-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -24,6 +25,7 @@ export class RestServer {
     private readonly ivrController?: IvrController,
     private readonly callbacksController?: CallbacksController,
     private readonly recordingController?: RecordingController,
+    private readonly redirectController?: RedirectController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -77,6 +79,10 @@ export class RestServer {
     }
     if (this.recordingController && url.pathname === '/api/v1/calls/record' && req.method === 'POST') {
       await this.recordingController.startRecording(req, res);
+      return;
+    }
+    if (this.redirectController && url.pathname === '/api/v1/calls/redirect' && req.method === 'POST') {
+      await this.redirectController.redirect(req, res);
       return;
     }
     res.writeHead(404, { 'Content-Type': 'application/json' });

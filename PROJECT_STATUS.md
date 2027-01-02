@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 20)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 21)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -64,6 +64,13 @@
   wyjątek gaszony (degradacja zgodna z AGENTS.md). 4 testy jednostkowe + 1 integracyjny HTTP, wszystkie zielone
   (łącznie 47/47). Weryfikacja end-to-end na prawdziwym PG: GET /supervisor → 200 + nazwa kolejki w HTML.
   Grafana/Loki: pending (konfiguracja kontenerów).
+
+- Etap 1 (przekierowanie rozmowy, iteracja 21): `apps/backend/src/calls/redirect-message.ts` — czysty builder
+  akcji AMI `Redirect` (kanał + Exten + opcjonalny Context) + `redirect-service.ts`
+  (`RedirectService.redirect`, best-effort — wyjątek gaszony, AGENTS.md) + `rest/redirect-controller.ts` (zod)
+  + trasa `POST /api/v1/calls/redirect` w `RestServer`/`Application`. 8 testów (2 budowniczy + 2 serwis +
+  3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost). Live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 127/127 zielone (frontend 4/4).
 
 - Etap 1 (nagrywanie rozmów, iteracja 20): `apps/backend/src/recording/recording-message.ts` — czysty builder
   akcji AMI `MixMonitor` (kanał + plik + opcjonalny strumień `Mix`) + `recording-service.ts`

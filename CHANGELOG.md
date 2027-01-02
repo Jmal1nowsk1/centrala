@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 ### Added
+- Przekierowanie rozmowy (iteracja 21): `apps/backend/src/calls/redirect-message.ts` — czysty builder
+  akcji AMI `Redirect` (kanał + Exten + opcjonalny Context) + `redirect-service.ts`
+  (`RedirectService.redirect`, best-effort — wyjątek gaszony, AGENTS.md) +
+  `rest/redirect-controller.ts` (zod) + trasa `POST /api/v1/calls/redirect` w `RestServer`/`Application`.
+  8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
+  live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 127/127 zielone; frontend 4/4.
 - Nagrywanie rozmów (iteracja 20): `apps/backend/src/recording/recording-message.ts` — czysty builder
   akcji AMI `MixMonitor` (kanał + plik + opcjonalny strumień `Mix: both|in|out`) + `recording-service.ts`
   (`RecordingService.startRecording`, best-effort — wyjątek gaszony, AGENTS.md) +

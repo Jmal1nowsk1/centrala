@@ -29,6 +29,8 @@ import { CallbacksController } from '../rest/callbacks-controller.js';
 import { CallbackService } from '../callbacks/callback-service.js';
 import { RecordingController } from '../rest/recording-controller.js';
 import { RecordingService } from '../recording/recording-service.js';
+import { RedirectController } from '../rest/redirect-controller.js';
+import { RedirectService } from '../calls/redirect-service.js';
 import { IvrNavigationService } from '../ivr/ivr-navigation-service.js';
 import { OutboundOriginateService } from '../calls/originate-service.js';
 import { OutboundCampaignService } from '../campaigns/campaign-service.js';
@@ -157,6 +159,8 @@ export class Application {
       new CallbacksController(new CallbackService(this.ami)),
       // Nagrywanie rozmów (Etap 1): sterowanie nagrywaniem przez AMI Action: MixMonitor (best-effort, AGENTS.md).
       new RecordingController(new RecordingService(this.ami)),
+      // Przekierowanie trwającej rozmowy: AMI Action: Redirect (best-effort, AGENTS.md).
+      new RedirectController(new RedirectService(this.ami)),
     );
   }
 
