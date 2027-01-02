@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 ### Added
+- Dzienny trend wskaźnika porzuceń abandon rate (iteracja 60): `abandonRateTrendQuerySchema` (zod;
+  `queue`/`from`/`to` opcjonalne) + `abandon-rate-trend-query-service.ts` (tylko odczyt
+  `queue_call_reports JOIN queues`, `GROUP BY occurred_at::date` — szeregowy podział dzienny z
+  wskaźnikiem abandonRate = abandoned/total (0 gdy w danym dniu brak rozmów);
+  komplementuje `GET /api/v1/reports/abandon-rate` (jeden zbiorczy wskaźnik) i `GET /api/v1/reports/daily`
+  (podział liczników answered/abandoned/other); best-effort — błąd zapytania zwraca pustą serię,
+  nie przerywa rozmów, AGENTS.md) + `abandon-rate-trend-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/abandon-rate-trend` w `RestServer`/`Application`. 6 testów (1 HTTP przez
+  prawdziwy serwer + 1 SQL/parametryzacja + 1 zakres from/to z GROUP BY day + 1 brak filtrów +
+  1 walidacja 400 + 1 best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 342/342 zielone; frontend bez zmian (typecheck czysty).
+### Added
 - Alerty progowe wskaźnika porzuceń abandon rate (iteracja 59): `abandonRateAlertsQuerySchema` (zod;
   `queue`/`from`/`to`/`threshold` opcjonalne) + `abandon-rate-alerts-query-service.ts` (tylko odczyt
   `queue_call_reports JOIN queues` — lista kolejek, których abandonRate (abandoned/total, 0 gdy brak

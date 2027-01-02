@@ -430,6 +430,19 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
            1 brak filtrów + walidacja 400 + best-effort przy awarii bazy); live na żywym Asterisku:
            SKIP — nie zaliczone. Łącznie 336/336 zielone.
 
+    - [x] Dzienny trend wskaźnika porzuceń abandon rate (iteracja 60): `validation.ts`
+           (`abandonRateTrendQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+           `rest/abandon-rate-trend-query-service.ts` (tylko odczyt: `queue_call_reports JOIN queues`,
+           `GROUP BY occurred_at::date` — szeregowy podział dzienny z wskaźnikiem abandonRate =
+           abandoned/total (0 gdy w danym dniu brak rozmów); komplementuje
+           `GET /api/v1/reports/abandon-rate` (jeden zbiorczy wskaźnik) i `GET /api/v1/reports/daily`
+           (podział liczników answered/abandoned/other); best-effort — błąd zapytania zwraca
+           pustą serię, nie przerywa rozmów, AGENTS.md) + `rest/abandon-rate-trend-controller.ts` (zod) +
+           trasa `GET /api/v1/reports/abandon-rate-trend` w `RestServer`/`Application`;
+           6 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja + 1 zakres from/to z
+           GROUP BY day + 1 brak filtrów + walidacja 400 + best-effort przy awarii bazy); live na
+           żywym Asterisku: SKIP — nie zaliczone. Łącznie 342/342 zielone.
+
  - [x] Dzienny podział statystyki raportów (iteracja 47): `validation.ts`
          (`dailyReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
          `rest/daily-report-query-service.ts` (tylko odczyt: `queue_call_reports JOIN queues`,
