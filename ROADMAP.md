@@ -61,7 +61,11 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
 - [x] Wpięcie w potok zdarzeń (`app/application.ts`): każdy `DialEnd` próbuje zapisać wiersz raportu;
       wyjątek gaszony, więc awaria zapisu nie przerywa rozmów (AGENTS.md). 10 testów jednostkowych
       (7 deriver + 3 writer z fake pool).
-- [ ] Kolejki BullMQ (osobny proces, konsument zdarzeń `asterisk_events`) + webhooki CRM — pending.
+- [x] Kolejki BullMQ + webhooki CRM (`apps/job-worker`): osobny proces czyta `asterisk_events` (id > watermark),
+      klasyfikuje DialEnd (`queue-event-classifier.ts`), wysyła best-effort webhook CRM (`crm-webhook-dispatcher.ts`)
+      i enqueue do kolejki BullMQ `queue-events` (`queue-adapter.ts`). Wyjątki gaszone — awaria CRM/Redis nie
+      przerywa potoku (AGENTS.md). Watermark = max(id) gwarantuje brak duplikatów przy restarcie.
+      19 testów jednostkowych (fake pool/queue), wszystkie zielone. Weryfikacja z żywym Redis/AMI: SKIP.
 ### Etap 5 — Monitoring (Prometheus/Grafana/Loki) + testy SIPp/end-to-end ⏳
 
 ## Status markerów

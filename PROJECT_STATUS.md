@@ -44,8 +44,15 @@
   Migracja `004_queue_call_reports_source.sql` zaaplikowana do PG. Weryfikacja end-to-end na prawdziwym PG:
   3 symulowane DialEnd → poprawne agregaty, powtórka → duplicate. 10 testów jednostkowych (7 deriver + 3 writer).
 
+- Etap 4 (job-worker, iteracja 12): `apps/job-worker` — osobny proces konsumujący `asterisk_events`:
+  `event-reader.ts` (odczyt id > watermark), `queue-event-classifier.ts` (czysta klasyfikacja DialEnd → payload),
+  `crm-webhook-dispatcher.ts` (best-effort POST do CRM; błąd gaszony — AGENTS.md),
+  `queue-adapter.ts` (enqueue do kolejki BullMQ `queue-events`, bez wyjątku), `pipeline.ts` (potok z watermarkiem),
+  `main.ts` (pętla poll + SIGINT/SIGTERM). 19 testów jednostkowych (fake pool/queue), wszystkie zielone.
+  Weryfikacja end-to-end z żywym Redis/AMI: SKIP (sieć sandboxa blokuje 5038) — nie zaliczone.
+
 ## W toku
-- Etap 4 (BullMQ): kolejki workerów konsumujących `asterisk_events` + webhooki CRM — nie zaczęte.
+- Panel kierownika / supervisor view (kolejki, statystyki w czasie rzeczywistym) — planowane w Etapie 5.
 
 ## Oczekujące (kolejne kroki)
 - Panel kierownika / supervisor view (kolejki, statystyki w czasie rzeczywistym).
