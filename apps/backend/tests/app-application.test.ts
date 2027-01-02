@@ -77,6 +77,31 @@ test('Application: GET /metrics zwraca eksposition w formacie tekstowym (Etap 5)
   }
 });
 
+test('Application: GET /supervisor zwraca panel kierownika (degradacja bez bazy)', async () => {
+  const app = new Application({
+    amiHost: '127.0.0.1',
+    amiPort: 5038,
+    amiUsername: 'backend',
+    amiSecret: 'changeme',
+    panelPort: 0,
+    restPort: 0,
+    // Bez databaseUrl → degradacja: pusta tabela, ale 200 i poprawny HTML (AGENTS.md).
+  });
+  const server = await app.start();
+  const addr = server.address();
+  assert.ok(addr !== null && typeof addr === 'object');
+  const base = `http://127.0.0.1:${addr.port}`;
+  try {
+    const res = await fetch(`${base}/supervisor`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.match(html, /id="queue-stats"/, 'panel kierownika renderuje tabelę #queue-stats');
+    assert.match(html, /id="supervisor-live"/);
+  } finally {
+    await app.stop();
+  }
+});
+
 test('Application: stop() nie rzuca i zwalnia gniazda', async () => {
   const app = new Application({
     amiHost: '127.0.0.1',

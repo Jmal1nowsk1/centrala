@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- Etap 5 (panel kierownika, iteracja 14): `apps/backend/src/app/supervisor-panel.ts` — czysty render HTML panelu
+  kierownika (tabela `#queue-stats`: kolumny Odebrane/Porzucone/Inne/Razem, escapowanie nazw kolejek);
+  trasa `GET /supervisor` w Application agreguje answered/abandoned/other per kolejka z `queue_call_reports`,
+  wyjątek gaszony (degradacja, AGENTS.md). 4 testy jednostkowe + 1 integracyjny HTTP (łącznie 47/47 zielone);
+  weryfikacja end-to-end na prawdziwym PG: GET /supervisor → 200 + nazwa kolejki w HTML.
 - Etap 5 (monitoring, iteracja 13): `apps/backend/src/monitoring/metrics-registry.ts` — czysty rejestr metryk
   (format ekspozycji Prometheus: `# HELP`/`# TYPE`, etykiety sortowane); `Application` wystawia `GET /metrics`
   (text/plain; version=0.0.4) i zwiększa liczniki potoku zdarzeń (`asterisk_events_received_total{event}`,

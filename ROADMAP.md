@@ -67,12 +67,17 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
       przerywa potoku (AGENTS.md). Watermark = max(id) gwarantuje brak duplikatów przy restarcie.
       19 testów jednostkowych (fake pool/queue), wszystkie zielone. Weryfikacja end-to-end na żywej infra
       (PG + Redis + serwer przechwytujący webhooki): DialEnd → webhook HTTP 204 + job w Redis; żywe AMI: SKIP.
-### Etap 5 — Monitoring (Prometheus/Grafana/Loki) + testy SIPp/end-to-end 🔄
+### Etap 5 — Monitoring (Prometheus/Grafana/Loki) + panel kierownika + testy SIPp/end-to-end 🔄
 - [x] Rejestr metryk `apps/backend/src/monitoring/metrics-registry.ts`: czysty counter registry
       (rejestracja + accumulators + render w formacie ekspozycji Prometheus, etykiety sortowane).
       6 testów jednostkowych; `GET /metrics` w Application zwraca `text/plain; version=0.0.4`.
       1 test integracyjny (HTTP). Potok zdarzeń zwiększa liczniki: `asterisk_events_received_total{event}`,
       `asterisk_events_saved_total{event}`, `queue_reports_derived_total{outcome}`.
+- [x] Panel kierownika (supervisor view) `apps/backend/src/app/supervisor-panel.ts`: czysty render HTML
+      (tabela `#queue-stats`: kolumny Odebrane/Porzucone/Inne/Razem, escapowanie nazw kolejek);
+      trasa `GET /supervisor` w Application — agregacja answered/abandoned/other per kolejka
+      z `queue_call_reports`, wyjątek gaszony (degradacja, AGENTS.md). 4 testy jednostkowe + 1 integracyjny HTTP;
+      weryfikacja end-to-end na prawdziwym PG: GET /supervisor → 200 + nazwa kolejki w HTML.
 - [ ] Grafana (dashboardy) + Loki (logi) — konfiguracja kontenerów; pending
 
 ## Status markerów

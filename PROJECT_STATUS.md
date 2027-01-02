@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-01 (iteracja 13)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 14)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -57,13 +57,18 @@
   `Application` wystawia `GET /metrics` (text/plain; version=0.0.4) i zwiększa liczniki w potoku zdarzeń:
   `asterisk_events_received_total{event}`, `asterisk_events_saved_total{event}`, `queue_reports_derived_total{outcome}`.
   7 testów (6 jednostkowych rejestru + 1 integracyjny HTTP), wszystkie zielone (łącznie 42/42).
+
+- Etap 5 (panel kierownika, iteracja 14): `apps/backend/src/app/supervisor-panel.ts` — czysty render HTML
+  (tabela `#queue-stats` z kolumnami Odebrane/Porzucone/Inne/Razem, escapowanie nazw kolejek);
+  trasa `GET /supervisor` w Application agreguje answered/abandoned/other per kolejka z `queue_call_reports`,
+  wyjątek gaszony (degradacja zgodna z AGENTS.md). 4 testy jednostkowe + 1 integracyjny HTTP, wszystkie zielone
+  (łącznie 47/47). Weryfikacja end-to-end na prawdziwym PG: GET /supervisor → 200 + nazwa kolejki w HTML.
   Grafana/Loki: pending (konfiguracja kontenerów).
 
 ## W toku
-- Panel kierownika / supervisor view (kolejki, statystyki w czasie rzeczywistym) — planowane w Etapie 5.
+- Grafana/Loki (konfiguracja kontenerów monitoringu) — pending w Etapie 5.
 
 ## Oczekujące (kolejne kroki)
-- Panel kierownika / supervisor view (kolejki, statystyki w czasie rzeczywistym).
 - Rejestracja softphone'ów (PJSIP 101/102) i test połączenia 101→102 (wymaga klienta SIP z auth).
 - Weryfikacja RTP (audio dwukierunkowe) — wymaga klienta SIP; osobny test.
 - Workers BullMQ (asynchroniczna kolejka raportów + webhooki CRM) — nie zaczęte (derivacja raportów gotowa w iteracji 11).

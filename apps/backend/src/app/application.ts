@@ -22,6 +22,8 @@ import { RestServer } from '../rest/server.js';
 import { MetricsRegistry } from '../monitoring/metrics-registry.js';
 import type { CallStateEvent } from '../realtime/call-state.js';
 import { renderPanelPage } from './panel.js';
+import { renderSupervisorPanel } from './supervisor-panel.js';
+import type { QueueStatsRow } from './supervisor-panel.js';
 import type { AppConfig } from './config.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -169,6 +171,19 @@ export class Application {
       res.end(renderPanelPage(await this.recentEvents()));
       return;
     }
+    if (url.pathname === '/supervisor' && req.method === 'GET') {
+      // Etap 5 (panel kierownika): agregacja statystyk kolejek z queue_call_reports.
+      // Awaria zapywania/renderu jest gaszona — degradacja, nie przerwanie rozmów (AGENTS.md).
+      let rows: QueueStatsRow[] = [];
+      try {
+        rows = await this.queueStats();
+      } catch {
+        rows = [];
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(renderSupervisorPanel(rows));
+      return;
+    }
     if (url.pathname === '/socket.io/socket.io.js' && req.method === 'GET') {
       const bundlePath = resolveSocketIoBundle();
       if (bundlePath === null) {
@@ -198,6 +213,26 @@ export class Application {
     }
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'not_found' }));
+  }
+
+  /** Statystyki kolejek dla panelu kierownika: agregacja answered/abandoned/other per kolejka. */
+  private async queueStats(): Promise<QueueStatsRow[]> {
+    if (this.pool === null) return [];
+    const result = await this.pool.query(
+      `SELECT q.name AS "queueName",
+              COUNT(*) FILTER (WHERE r.outcome = 'answered')::int AS answered,
+              COUNT(*) FILTER (WHERE r.outcome = 'abandoned')::int AS abandoned,
+              COUNT(*) FILTER (WHERE r.outcome = 'other')::int AS other
+       FROM queue_call_reports r JOIN queues q ON q.id = r.queue_id
+       GROUP BY q.id, q.name ORDER BY q.name`,
+      [],
+    );
+    return result.rows.map((row) => ({
+      queueName: String(row.queueName ?? ''),
+      answered: Number(row.answered ?? 0),
+      abandoned: Number(row.abandoned ?? 0),
+      other: Number(row.other ?? 0),
+    }));
   }
 
   /** Początkowa historia widoku panelu: ostatnie zdarzenia z PG, jeśli baza jest skonfigurowana. */
