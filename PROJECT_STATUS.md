@@ -48,8 +48,9 @@
   `event-reader.ts` (odczyt id > watermark), `queue-event-classifier.ts` (czysta klasyfikacja DialEnd → payload),
   `crm-webhook-dispatcher.ts` (best-effort POST do CRM; błąd gaszony — AGENTS.md),
   `queue-adapter.ts` (enqueue do kolejki BullMQ `queue-events`, bez wyjątku), `pipeline.ts` (potok z watermarkiem),
-  `main.ts` (pętla poll + SIGINT/SIGTERM). 19 testów jednostkowych (fake pool/queue), wszystkie zielone.
-  Weryfikacja end-to-end z żywym Redis/AMI: SKIP (sieć sandboxa blokuje 5038) — nie zaliczone.
+  `main.ts` (pętla poll + SIGINT/SIGTERM). 19 testów jednostkowych (fake pool/queue/HTTP), wszystkie zielone.
+  Weryfikacja end-to-end na żywej infra (PG + Redis + serwer przechwytujący webhooki): DialEnd → webhook HTTP 204 + job w Redis `bull:queue-events`.
+  End-to-end z żywym AMI (Asterisk): SKIP (sieć sandboxa blokuje 5038) — nie zaliczone.
 
 ## W toku
 - Panel kierownika / supervisor view (kolejki, statystyki w czasie rzeczywistym) — planowane w Etapie 5.

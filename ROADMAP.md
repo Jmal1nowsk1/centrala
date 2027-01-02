@@ -65,7 +65,8 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
       klasyfikuje DialEnd (`queue-event-classifier.ts`), wysyła best-effort webhook CRM (`crm-webhook-dispatcher.ts`)
       i enqueue do kolejki BullMQ `queue-events` (`queue-adapter.ts`). Wyjątki gaszone — awaria CRM/Redis nie
       przerywa potoku (AGENTS.md). Watermark = max(id) gwarantuje brak duplikatów przy restarcie.
-      19 testów jednostkowych (fake pool/queue), wszystkie zielone. Weryfikacja z żywym Redis/AMI: SKIP.
+      19 testów jednostkowych (fake pool/queue), wszystkie zielone. Weryfikacja end-to-end na żywej infra
+      (PG + Redis + serwer przechwytujący webhooki): DialEnd → webhook HTTP 204 + job w Redis; żywe AMI: SKIP.
 ### Etap 5 — Monitoring (Prometheus/Grafana/Loki) + testy SIPp/end-to-end ⏳
 
 ## Status markerów

@@ -7,7 +7,7 @@
   `queue-event-classifier.ts` (czysta klasyfikacja DialEnd → payload answered/abandoned/other),
   `crm-webhook-dispatcher.ts` (best-effort POST; błąd gaszony — AGENTS.md), `queue-adapter.ts` (BullMQ `queue-events`).
   Watermark = max(id) gwarantuje brak duplikatów przy restarcie workera. 19 testów jednostkowych (fake pool/queue),
-  wszystkie zielone; end-to-end z żywym Redis/AMI: SKIP (sieć sandboxa blokuje 5038) — nie zaliczone.
+  wszystkie zielone; end-to-end na żywej infra (PG + Redis + serwer przechwytujący webhooki): DialEnd → webhook 204 + job w Redis; żywe AMI: SKIP — nie zaliczone.
 - Etap 4 (raporty kolejek, iteracja 11): `apps/backend/src/reports/` —
   - `queue-report-deriver.ts` — czysta funkcja `DialEnd` → wiersz raportu (answered/abandoned/other);
     deterministyczna, więc edge-triggered AMI nie tworzy sprzecznych wyników.
