@@ -61,6 +61,8 @@ import { YearlyReportController } from '../rest/yearly-report-controller.js';
 import { YearlyReportQueryService } from '../rest/yearly-report-query-service.js';
 import { DayOfWeekReportController } from '../rest/day-of-week-report-controller.js';
 import { DayOfWeekReportQueryService } from '../rest/day-of-week-report-query-service.js';
+import { BusinessHoursReportController } from '../rest/business-hours-report-controller.js';
+import { BusinessHoursReportQueryService } from '../rest/business-hours-report-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -298,6 +300,9 @@ export class Application {
       // Podział statystyki raportów według dnia tygodnia (GET /api/v1/reports/day-of-week): tylko odczyt SELECT —
       // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new DayOfWeekReportController(new DayOfWeekReportQueryService(queryPool)),
+      // Podział statystyki raportów według godzin pracy biura (GET /api/v1/reports/business-hours): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new BusinessHoursReportController(new BusinessHoursReportQueryService(queryPool)),
     );
   }
 

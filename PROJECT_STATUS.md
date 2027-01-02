@@ -1,6 +1,21 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 53)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 54)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (podział statystyki raportów według godzin pracy biura, iteracja 54): `rest/validation.ts`
+  (`businessHoursReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+  `rest/business-hours-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
+  `GROUP BY CASE WHEN EXTRACT(ISODOW ... ) <= 5 AND EXTRACT(HOUR ...) BETWEEN 8 AND 17` —
+  podział po koszykach "business" (pon.–pt., 08:00–17:59) i "outside" z licznikami
+  answered/abandoned/other; komplementuje dzienny `GET /api/v1/reports/daily`, godzinowy
+  `GET /api/v1/reports/hourly`, miesięczny `GET /api/v1/reports/monthly`, tygodniowy
+  `GET /api/v1/reports/weekly`, kwartalny `GET /api/v1/reports/quarterly`, roczny
+  `GET /api/v1/reports/yearly` i `GET /api/v1/reports/day-of-week`; best-effort — błąd zapytania
+  zwraca pustą listę, rozmowy nietknięte, AGENTS.md) + `rest/business-hours-report-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/business-hours` w `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer +
+  1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 309/309 zielone (frontend bez zmian,
+  typecheck czysty). Drzewo raportów kompletne: per-queue → summary → daily → hourly → monthly →
+  weekly → quarterly → yearly → day-of-week → business-hours.
 - Etap 1 (podział statystyki raportów według dnia tygodnia, iteracja 53): `rest/validation.ts`
   (`dayOfWeekReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
   `rest/day-of-week-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,

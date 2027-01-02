@@ -199,3 +199,11 @@ export const dayOfWeekReportQuerySchema = z.object({
 });
 
 export type DayOfWeekReportQuery = z.infer<typeof dayOfWeekReportQuerySchema>;
+
+export const businessHoursReportQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export type BusinessHoursReportQuery = z.infer<typeof businessHoursReportQuerySchema>;
