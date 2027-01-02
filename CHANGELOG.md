@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Nagrywanie rozmów (iteracja 20): `apps/backend/src/recording/recording-message.ts` — czysty builder
+  akcji AMI `MixMonitor` (kanał + plik + opcjonalny strumień `Mix: both|in|out`) + `recording-service.ts`
+  (`RecordingService.startRecording`, best-effort — wyjątek gaszony, AGENTS.md) +
+  `rest/recording-controller.ts` (zod; nazwa pliku ograniczona do `SAFE_FILENAME` — ochrona przed path traversal) +
+  trasa `POST /api/v1/calls/record` w `RestServer`/`Application`. 8 testów (2 budowniczy + 2 serwis +
+  3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost); live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 119/119 zielone; frontend 4/4.
 - Callback klienta (iteracja 19): `apps/backend/src/callbacks/callback-message.ts` — czysty builder
   akcji AMI `Originate` dla żądania oddzwonienia (klient -> kolejka docelowa) + `callback-service.ts`
   (`CallbackService.requestCallback`, best-effort — błąd wysyłki gaszony, AGENTS.md) +

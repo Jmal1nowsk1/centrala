@@ -27,6 +27,8 @@ import { CampaignsController } from '../rest/campaigns-controller.js';
 import { IvrController } from '../rest/ivr-controller.js';
 import { CallbacksController } from '../rest/callbacks-controller.js';
 import { CallbackService } from '../callbacks/callback-service.js';
+import { RecordingController } from '../rest/recording-controller.js';
+import { RecordingService } from '../recording/recording-service.js';
 import { IvrNavigationService } from '../ivr/ivr-navigation-service.js';
 import { OutboundOriginateService } from '../calls/originate-service.js';
 import { OutboundCampaignService } from '../campaigns/campaign-service.js';
@@ -153,6 +155,8 @@ export class Application {
       // Callback klienta: żądanie oddzwonienia (best-effort, AGENTS.md).
       // CallbackService wysyła przez surowy port akcji (AmiClient.sendRawAction), bo buduje własną akcje Originate.
       new CallbacksController(new CallbackService(this.ami)),
+      // Nagrywanie rozmów (Etap 1): sterowanie nagrywaniem przez AMI Action: MixMonitor (best-effort, AGENTS.md).
+      new RecordingController(new RecordingService(this.ami)),
     );
   }
 
