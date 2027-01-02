@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Agregacja stanu członków kolejki (iteracja 39): `memberSummaryQuerySchema` (zod; `queue` opcjonalny) +
+  `member-summary-query-service.ts` (tylko odczyt `queue_members JOIN queues`, `COUNT(*) FILTER` po `paused`;
+  best-effort — błąd zapytania zwraca pustą listę, nie przerywa rozmów, AGENTS.md) +
+  `member-summary-controller.ts` (zod) + trasa `GET /api/v1/queues/members/summary` w `RestServer`/`Application`.
+  5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 +
+  1 best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 234/234 zielone;
+  frontend 4/4 bez zmian.
 - Filtr `paused` w podglądzie stanu członków (iteracja 38): `memberStatusQuerySchema` (zod; `paused` enum `true|false`,
   opcjonalny) + `member-status-query-service.ts` (warunek `m.paused = $n::boolean`, parametryzowany; tylko odczyt —
   nie dotyka trwających rozmów, AGENTS.md) + `member-status-controller.ts` transmituje `paused` z query string;

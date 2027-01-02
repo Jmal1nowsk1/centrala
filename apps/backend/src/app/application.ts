@@ -31,6 +31,8 @@ import { PauseQueueMemberController } from '../rest/pause-queue-member-controlle
 import { PauseQueueMemberService } from '../queues/pause-queue-member-service.js';
 import { MemberStatusController } from '../rest/member-status-controller.js';
 import { MemberStatusQueryService } from '../rest/member-status-query-service.js';
+import { MemberSummaryController } from '../rest/member-summary-controller.js';
+import { MemberSummaryQueryService } from '../rest/member-summary-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -223,6 +225,9 @@ export class Application {
       // Podgląd stanu członków kolejki (GET /api/v1/queues/members/status): tylko odczyt SELECT —
       // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new MemberStatusController(new MemberStatusQueryService(queryPool)),
+      // Agregacja stanu członków kolejki (GET /api/v1/queues/members/summary): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new MemberSummaryController(new MemberSummaryQueryService(queryPool)),
     );
   }
 

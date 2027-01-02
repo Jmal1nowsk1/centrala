@@ -1,6 +1,13 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 38)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 39)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (agregacja stanu członków kolejki, iteracja 39): `rest/validation.ts`
+  (`memberSummaryQuerySchema`; `queue` opcjonalny) + `rest/member-summary-query-service.ts` (tylko odczyt
+  `queue_members JOIN queues`, `COUNT(*) FILTER` po `paused`; best-effort — błąd zapytania zwraca pustą
+  listę, rozmowy nietknięte, AGENTS.md) + `rest/member-summary-controller.ts` (zod) + trasa
+  `GET /api/v1/queues/members/summary` w `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy
+  serwer + 1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 234/234 zielone (frontend 4/4).
 - Etap 1 (filtr `paused` w podglądzie stanu członków, iteracja 38): `rest/validation.ts`
   (`memberStatusQuerySchema.paused`, enum `true|false`) + `rest/member-status-query-service.ts` (warunek
   `m.paused = $n::boolean`, parametryzowany; tylko odczyt, rozmowy nietknięte, AGENTS.md) +

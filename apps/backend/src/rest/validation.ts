@@ -85,3 +85,9 @@ export const memberStatusQuerySchema = z.object({
 });
 
 export type MemberStatusQuery = z.infer<typeof memberStatusQuerySchema>;
+
+export const memberSummaryQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+});
+
+export type MemberSummaryQuery = z.infer<typeof memberSummaryQuerySchema>;
