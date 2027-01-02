@@ -1,6 +1,19 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 57)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 58)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (alerty progowe wskaźnika odebrań answer rate, iteracja 58): `rest/validation.ts`
+  (`answerRateAlertsQuerySchema`; `queue`/`from`/`to`/`threshold` opcjonalne) +
+  `rest/answer-rate-alerts-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues` —
+  lista kolejek, których answerRate = answered/total (0 gdy brak rozmów) jest poniżej
+  `threshold`, jeśli podany; komplementuje `GET /api/v1/reports/answer-rate`,
+  `GET /api/v1/reports/abandon-rate`, `GET /api/v1/reports/queue-ranking` i podziałami
+  daily/hourly/monthly/weekly/quarterly/yearly/day-of-week/business-hours; best-effort — błąd
+  zapytania zwraca pustą listę, rozmowy nietknięte, AGENTS.md) +
+  `rest/answer-rate-alerts-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/answer-rate-alerts` w `RestServer`/`Application`. 6 testów (1 HTTP przez
+  prawdziwy serwer + 1 SQL/parametryzacja + 1 HAVING z progiem + 1 brak filtrów + 1 walidacja 400 +
+  1 best-effort przy awarii bazy). Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 330/330
+  zielone (frontend bez zmian, typecheck czysty).
 - Etap 1 (wskaźnik porzuceń abandon rate, iteracja 57): `rest/validation.ts`
   (`abandonRateQuerySchema`; `queue`/`from`/`to` opcjonalne) +
   `rest/abandon-rate-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues` —

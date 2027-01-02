@@ -231,3 +231,12 @@ export const abandonRateQuerySchema = z.object({
 });
 
 export type AbandonRateQuery = z.infer<typeof abandonRateQuerySchema>;
+
+export const answerRateAlertsQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+  threshold: z.coerce.number().min(0).max(1).optional(),
+});
+
+export type AnswerRateAlertsQuery = z.infer<typeof answerRateAlertsQuerySchema>;

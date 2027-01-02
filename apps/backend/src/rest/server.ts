@@ -43,6 +43,7 @@ import type { BusinessHoursReportController } from './business-hours-report-cont
 import type { QueueRankingController } from './queue-ranking-controller.js';
 import type { AnswerRateController } from './answer-rate-controller.js';
 import type { AbandonRateController } from './abandon-rate-controller.js';
+import type { AnswerRateAlertsController } from './answer-rate-alerts-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -92,6 +93,7 @@ export class RestServer {
     private readonly queueRankingController?: QueueRankingController,
     private readonly answerRateController?: AnswerRateController,
     private readonly abandonRateController?: AbandonRateController,
+    private readonly answerRateAlertsController?: AnswerRateAlertsController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -197,6 +199,10 @@ export class RestServer {
     }
     if (this.abandonRateController && url.pathname === '/api/v1/reports/abandon-rate' && req.method === 'GET') {
       await this.abandonRateController.getAbandonRate(req, res);
+      return;
+    }
+    if (this.answerRateAlertsController && url.pathname === '/api/v1/reports/answer-rate-alerts' && req.method === 'GET') {
+      await this.answerRateAlertsController.listAnswerRateAlerts(req, res);
       return;
     }
     if (this.softphoneController && url.pathname === '/api/v1/sip/register' && req.method === 'POST') {

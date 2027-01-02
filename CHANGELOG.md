@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 ### Added
+- Alerty progowe wskaźnika odebrań answer rate (iteracja 58): `answerRateAlertsQuerySchema` (zod;
+  `queue`/`from`/`to`/`threshold` opcjonalne) + `answer-rate-alerts-query-service.ts` (tylko odczyt
+  `queue_call_reports JOIN queues` — lista kolejek, których answerRate (answered/total, 0 gdy brak
+  rozmów) jest poniżej `threshold`, jeśli podany; komplementuje `GET /api/v1/reports/answer-rate`,
+  `GET /api/v1/reports/abandon-rate`, `GET /api/v1/reports/queue-ranking` i podziałami
+  daily/hourly/monthly/weekly/quarterly/yearly/day-of-week/business-hours; best-effort — błąd
+  zapytania zwraca pustą listę, nie przerywa rozmów, AGENTS.md) +
+  `answer-rate-alerts-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/answer-rate-alerts` w `RestServer`/`Application`. 6 testów (1 HTTP przez
+  prawdziwy serwer + 1 SQL/parametryzacja + 1 HAVING z progiem + 1 brak filtrów + 1 walidacja 400 +
+  1 best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 330/330
+  zielone; frontend bez zmian (typecheck czysty).
+### Added
 - Wskaźnik porzuceń abandon rate (iteracja 57): `abandonRateQuerySchema` (zod; `queue`/`from`/`to`
   opcjonalne) + `abandon-rate-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues` —
   liczniki answered/abandoned/other/total oraz abandonRate = abandoned/total, 0 gdy brak
