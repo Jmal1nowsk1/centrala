@@ -443,6 +443,20 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
            GROUP BY day + 1 brak filtrów + walidacja 400 + best-effort przy awarii bazy); live na
            żywym Asterisku: SKIP — nie zaliczone. Łącznie 342/342 zielone.
 
+     - [x] Dzienny trend wskaźnika odebrań answer rate (iteracja 61): `validation.ts`
+           (`answerRateTrendQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+           `rest/answer-rate-trend-query-service.ts` (tylko odczyt: `queue_call_reports JOIN queues`,
+           `GROUP BY occurred_at::date` — szeregowy podział dzienny z wskaźnikiem answerRate =
+           answered/total (0 gdy w danym dniu brak rozmów); komplementuje
+           `GET /api/v1/reports/answer-rate` (jeden zbiorczy wskaźnik), `GET /api/v1/reports/daily`
+           (podział liczników answered/abandoned/other) oraz `GET /api/v1/reports/abandon-rate-trend`;
+           best-effort — błąd zapytania zwraca pustą serię, nie przerywa rozmów, AGENTS.md) +
+           `rest/answer-rate-trend-controller.ts` (zod) +
+           trasa `GET /api/v1/reports/answer-rate-trend` w `RestServer`/`Application`;
+           6 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja + 1 zakres from/to z
+           GROUP BY day + 1 brak filtrów + walidacja 400 + best-effort przy awarii bazy); live na
+           żywym Asterisku: SKIP — nie zaliczone. Łącznie 348/348 zielone.
+
  - [x] Dzienny podział statystyki raportów (iteracja 47): `validation.ts`
          (`dailyReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
          `rest/daily-report-query-service.ts` (tylko odczyt: `queue_call_reports JOIN queues`,

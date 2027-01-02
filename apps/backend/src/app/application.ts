@@ -74,6 +74,8 @@ import { AbandonRateAlertsController } from '../rest/abandon-rate-alerts-control
 import { AbandonRateAlertsQueryService } from '../rest/abandon-rate-alerts-query-service.js';
 import { AbandonRateTrendController } from '../rest/abandon-rate-trend-controller.js';
 import { AbandonRateTrendQueryService } from '../rest/abandon-rate-trend-query-service.js';
+import { AnswerRateTrendController } from '../rest/answer-rate-trend-controller.js';
+import { AnswerRateTrendQueryService } from '../rest/answer-rate-trend-query-service.js';
 import { QueueRankingQueryService } from '../rest/queue-ranking-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
@@ -333,6 +335,9 @@ export class Application {
       // Dzienny trend wskaźnika porzuceń (GET /api/v1/reports/abandon-rate-trend): tylko odczyt SELECT —
       // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new AbandonRateTrendController(new AbandonRateTrendQueryService(queryPool)),
+      // Dzienny trend wskaźnika odebrań (GET /api/v1/reports/answer-rate-trend): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new AnswerRateTrendController(new AnswerRateTrendQueryService(queryPool)),
     );
   }
 

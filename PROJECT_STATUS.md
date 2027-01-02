@@ -1,6 +1,17 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 60)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 61)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (dzienny trend wskaźnika odebrań answer rate, iteracja 61): `rest/validation.ts`
+  (`answerRateTrendQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+  `rest/answer-rate-trend-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
+  `GROUP BY occurred_at::date` — szeregowy podział dzienny z wskaźnikiem answerRate =
+  answered/total (0 gdy w danym dniu brak rozmów); komplementuje `GET /api/v1/reports/answer-rate`
+  i `GET /api/v1/reports/daily`; best-effort — błąd zapytania zwraca pustą serię, rozmowy nietknięte,
+  AGENTS.md) + `rest/answer-rate-trend-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/answer-rate-trend` w `RestServer`/`Application`. 6 testów (1 HTTP przez
+  prawdziwy serwer + 1 SQL/parametryzacja + 1 zakres from/to z GROUP BY day + 1 brak filtrów +
+  walidacja 400 + best-effort przy awarii bazy). Live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 348/348 zielone (frontend bez zmian, typecheck czysty).
 - Etap 1 (dzienny trend wskaźnika porzuceń abandon rate, iteracja 60): `rest/validation.ts`
   (`abandonRateTrendQuerySchema`; `queue`/`from`/`to` opcjonalne) +
   `rest/abandon-rate-trend-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,

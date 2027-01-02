@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 ### Added
+- Dzienny trend wskaźnika odebrań answer rate (iteracja 61): `answerRateTrendQuerySchema` (zod;
+  `queue`/`from`/`to` opcjonalne) + `answer-rate-trend-query-service.ts` (tylko odczyt
+  `queue_call_reports JOIN queues`, `GROUP BY occurred_at::date` — szeregowy podział dzienny z
+  wskaźnikiem answerRate = answered/total (0 gdy w danym dniu brak rozmów); komplementuje
+  `GET /api/v1/reports/answer-rate` (jeden zbiorczy wskaźnik), `GET /api/v1/reports/daily`
+  (podział liczników) oraz `GET /api/v1/reports/abandon-rate-trend`; best-effort — błąd zapytania
+  zwraca pustą serię, nie przerywa rozmów, AGENTS.md) + `answer-rate-trend-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/answer-rate-trend` w `RestServer`/`Application`. 6 testów (1 HTTP przez
+  prawdziwy serwer + 1 SQL/parametryzacja + 1 zakres from/to z GROUP BY day + 1 brak filtrów +
+  1 walidacja 400 + 1 best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 348/348 zielone; frontend bez zmian (typecheck czysty).
+### Added
 - Dzienny trend wskaźnika porzuceń abandon rate (iteracja 60): `abandonRateTrendQuerySchema` (zod;
   `queue`/`from`/`to` opcjonalne) + `abandon-rate-trend-query-service.ts` (tylko odczyt
   `queue_call_reports JOIN queues`, `GROUP BY occurred_at::date` — szeregowy podział dzienny z

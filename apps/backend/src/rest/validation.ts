@@ -257,3 +257,11 @@ export const abandonRateTrendQuerySchema = z.object({
 });
 
 export type AbandonRateTrendQuery = z.infer<typeof abandonRateTrendQuerySchema>;
+
+export const answerRateTrendQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export type AnswerRateTrendQuery = z.infer<typeof answerRateTrendQuerySchema>;
