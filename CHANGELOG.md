@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 ### Added
+- Tygodniowy podział statystyki raportów (iteracja 50): `weeklyReportQuerySchema` (zod; `queue`/`from`/`to`
+  opcjonalne) + `weekly-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
+  `GROUP BY date_trunc('week', occurred_at AT TIME ZONE 'UTC')` — podział po tygodniach ISO z licznikami
+  answered/abandoned/other; komplementuje dzienny `GET /api/v1/reports/daily`, godzinowy
+  `GET /api/v1/reports/hourly` i miesięczny `GET /api/v1/reports/monthly`; best-effort — błąd zapytania
+  zwraca pustą listę, nie przerywa rozmów, AGENTS.md) + `weekly-report-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/weekly` w `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer +
+  1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy);
+  live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 289/289 zielone; frontend bez zmian
+  (typecheck czysty).
 - Miesięczny podział statystyki raportów (iteracja 49): `monthlyReportQuerySchema` (zod; `queue`/`from`/`to`
   opcjonalne) + `monthly-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
   `GROUP BY date_trunc('month', occurred_at AT TIME ZONE 'UTC')` — podział po miesiącach z licznikami

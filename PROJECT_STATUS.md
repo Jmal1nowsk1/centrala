@@ -1,6 +1,18 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 49)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 50)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (tygodniowy podział statystyki raportów, iteracja 50): `rest/validation.ts`
+  (`weeklyReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+  `rest/weekly-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
+  `GROUP BY date_trunc('week', occurred_at AT TIME ZONE 'UTC')` — podział po tygodniach ISO
+  z licznikami answered/abandoned/other; komplementuje dzienny podział `GET /api/v1/reports/daily`,
+  godzinowy `GET /api/v1/reports/hourly` i miesięczny `GET /api/v1/reports/monthly`; best-effort —
+  błąd zapytania zwraca pustą listę, rozmowy nietknięte, AGENTS.md) +
+  `rest/weekly-report-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/weekly` w `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer +
+  1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 289/289 zielone (frontend bez zmian,
+  typecheck czysty).
 - Etap 1 (miesięczny podział statystyki raportów, iteracja 49): `rest/validation.ts`
   (`monthlyReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
   `rest/monthly-report-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
