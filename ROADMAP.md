@@ -85,6 +85,13 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
         w `RestServer`/`Application`; kontekst dialplanu `[hangup]` (`Hangup()` na exten `s`) w `extensions.conf`;
         8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
         live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 157/157 zielone.
+- [x] Transfer rozmowy (iteracja 26): `src/calls/transfer-message.ts` (czysty builder `Action: Redirect` do kontekstu
+        `transfer` — standardowy wzorzec Asterisk, bo AMI nie ma akcji `Transfer`) +
+        `transfer-service.ts` (`TransferService.transfer`, best-effort — wyjątek gaszony, AGENTS.md) +
+        `rest/transfer-controller.ts` (zod) + trasa `POST /api/v1/calls/transfer` w `RestServer`/`Application`;
+        kontekst dialplanu `[transfer]` (`Answer()` + `Dial(PJSIP/${EXTEN})`) w `extensions.conf`;
+        8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
+        live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 165/165 zielone.
 
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)

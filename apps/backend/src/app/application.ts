@@ -39,6 +39,8 @@ import { RedirectController } from '../rest/redirect-controller.js';
 import { RedirectService } from '../calls/redirect-service.js';
 import { HangupController } from '../rest/hangup-controller.js';
 import { HangupService } from '../calls/hangup-service.js';
+import { TransferController } from '../rest/transfer-controller.js';
+import { TransferService } from '../calls/transfer-service.js';
 import { IvrNavigationService } from '../ivr/ivr-navigation-service.js';
 import { OutboundOriginateService } from '../calls/originate-service.js';
 import { OutboundCampaignService } from '../campaigns/campaign-service.js';
@@ -177,6 +179,8 @@ export class Application {
       new ActiveCallsController(new ActiveCallsQueryService(queryPool)),
       // Kończenie aktywnej rozmowy: AMI Action: Redirect do kontekstu hangup (best-effort, AGENTS.md).
       new HangupController(new HangupService(this.ami)),
+      // Transfer rozmowy: AMI Action: Redirect do kontekstu transfer (best-effort, AGENTS.md).
+      new TransferController(new TransferService(this.ami)),
     );
   }
 

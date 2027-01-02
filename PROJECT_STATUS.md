@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 25)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 26)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -64,6 +64,14 @@
   wyjątek gaszony (degradacja zgodna z AGENTS.md). 4 testy jednostkowe + 1 integracyjny HTTP, wszystkie zielone
   (łącznie 47/47). Weryfikacja end-to-end na prawdziwym PG: GET /supervisor → 200 + nazwa kolejki w HTML.
   Grafana/Loki: pending (konfiguracja kontenerów).
+
+- Etap 1 (transfer rozmowy, iteracja 26): `apps/backend/src/calls/transfer-message.ts` — czysty builder
+  akcji AMI `Redirect` do kontekstu `transfer` (standardowy wzorzec Asterisk, bo AMI nie ma akcji `Transfer`)
+  + `transfer-service.ts` (`TransferService.transfer`, best-effort — wyjątek gaszony, AGENTS.md)
+  + `rest/transfer-controller.ts` (zod; `channel` i `target` wymagane) + trasa `POST /api/v1/calls/transfer`
+  w `RestServer`/`Application`; kontekst dialplanu `[transfer]` w `extensions.conf` (`Answer()` + `Dial(PJSIP/${EXTEN})`).
+  8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 165/165 zielone (frontend 4/4).
 
 - Etap 1 (kończenie aktywnej rozmowy — hangup, iteracja 25): `apps/backend/src/calls/hangup-message.ts` — czysty builder
   akcji AMI `Redirect` do kontekstu `hangup` (ekstensja `s`; standardowy wzorzec Asterisk, bo AMI nie ma akcji `Hangup`)

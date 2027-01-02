@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Transfer rozmowy (iteracja 26): `apps/backend/src/calls/transfer-message.ts` — czysty builder
+  akcji AMI `Redirect` do kontekstu `transfer` (cel = `Exten`; standardowy wzorzec Asterisk —
+  AMI nie ma akcji `Transfer`) + `transfer-service.ts` (`TransferService.transfer`, best-effort — wyjątek gaszony, AGENTS.md)
+  + `rest/transfer-controller.ts` (zod) + trasa `POST /api/v1/calls/transfer` w `RestServer`/`Application`;
+  kontekst dialplanu `[transfer]` w `infrastructure/asterisk/extensions.conf` (`Answer()` + `Dial(PJSIP/${EXTEN})`).
+  8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
+  live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 165/165 zielone; frontend 4/4 bez zmian.
 - Kończenie aktywnej rozmowy — hangup (iteracja 25): `apps/backend/src/calls/hangup-message.ts` — czysty builder
   akcji AMI `Redirect` do kontekstu `hangup` (ekstensja `s` = `Hangup()`; standardowy wzorzec Asterisk —
   AMI nie ma akcji `Hangup`) + `hangup-service.ts` (`HangupService.hangup`, best-effort — wyjątek gaszony, AGENTS.md)
