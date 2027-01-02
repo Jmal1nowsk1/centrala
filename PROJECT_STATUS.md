@@ -1,6 +1,20 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 55)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 56)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (wskaźnik odebrań answer rate, iteracja 56): `rest/validation.ts`
+  (`answerRateQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+  `rest/answer-rate-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues` —
+  liczniki answered/abandoned/other/total oraz answerRate = answered/total, 0 gdy brak
+  rozmów; komplementuje per-queue `GET /api/v1/reports/queues`, zbiorcze `GET /api/v1/reports/summary`,
+  `GET /api/v1/reports/daily`, `GET /api/v1/reports/hourly`, `GET /api/v1/reports/monthly`,
+  `GET /api/v1/reports/weekly`, `GET /api/v1/reports/quarterly`, `GET /api/v1/reports/yearly`,
+  `GET /api/v1/reports/day-of-week`, `GET /api/v1/reports/business-hours` i
+  `GET /api/v1/reports/queue-ranking`; best-effort — błąd zapytania zwraca zerowe liczniki, rozmowy
+  nietknięte, AGENTS.md) + `rest/answer-rate-controller.ts` (zod) + trasa
+  `GET /api/v1/reports/answer-rate` w `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer +
+  1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 319/319 zielone (frontend bez zmian,
+  typecheck czysty).
 - Etap 1 (ranking kolejek wg statystyki raportów, iteracja 55): `rest/validation.ts`
   (`queueRankingQuerySchema`; `queue`/`from`/`to` opcjonalne) +
   `rest/queue-ranking-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,

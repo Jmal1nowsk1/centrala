@@ -215,3 +215,11 @@ export const queueRankingQuerySchema = z.object({
 });
 
 export type QueueRankingQuery = z.infer<typeof queueRankingQuerySchema>;
+
+export const answerRateQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export type AnswerRateQuery = z.infer<typeof answerRateQuerySchema>;
