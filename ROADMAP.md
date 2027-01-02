@@ -60,6 +60,13 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
        trasa `POST /api/v1/calls/redirect` w `RestServer`/`Application`;
        8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
        live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 127/127 zielone.
+- [x] Zatrzymanie nagrywania (StopMixMonitor): `src/recording/stop-recording-message.ts` (czysty builder
+       `Action: StopMixMonitor`: kanał + opcjonalny `File`; nazwa pliku ograniczona do znaku bezpiecznym —
+       ochrona przed path traversal) + `stop-recording-service.ts` (`StopRecordingService.stopRecording`,
+       best-effort — wyjątek gaszony, AGENTS.md) + `rest/stop-recording-controller.ts` (zod) +
+       trasa `POST /api/v1/calls/stop-record` w `RestServer`/`Application`;
+       8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
+       live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 135/135 zielone.
 
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Zatrzymanie nagrywania (iteracja 22): `apps/backend/src/recording/stop-recording-message.ts` — czysty builder
+  akcji AMI `StopMixMonitor` (kanał + opcjonalny plik) + `stop-recording-service.ts`
+  (`StopRecordingService.stopRecording`, best-effort — wyjątek gaszony, AGENTS.md) +
+  `rest/stop-recording-controller.ts` (zod; nazwa pliku ograniczona do `SAFE_FILENAME`) +
+  trasa `POST /api/v1/calls/stop-record` w `RestServer`/`Application`.
+  8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
+  live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 135/135 zielone; frontend 4/4.
 - Przekierowanie rozmowy (iteracja 21): `apps/backend/src/calls/redirect-message.ts` — czysty builder
   akcji AMI `Redirect` (kanał + Exten + opcjonalny Context) + `redirect-service.ts`
   (`RedirectService.redirect`, best-effort — wyjątek gaszony, AGENTS.md) +
