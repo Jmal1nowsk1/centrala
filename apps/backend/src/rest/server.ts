@@ -22,6 +22,7 @@ import type { AddQueueMemberController } from './add-queue-member-controller.js'
 import type { RemoveQueueMemberController } from './remove-queue-member-controller.js';
 import type { CreateQueueController } from './create-queue-controller.js';
 import type { DeleteQueueController } from './delete-queue-controller.js';
+import type { PauseQueueMemberController } from './pause-queue-member-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -50,6 +51,7 @@ export class RestServer {
     private readonly removeQueueMemberController?: RemoveQueueMemberController,
     private readonly createQueueController?: CreateQueueController,
     private readonly deleteQueueController?: DeleteQueueController,
+    private readonly pauseQueueMemberController?: PauseQueueMemberController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -83,6 +85,10 @@ export class RestServer {
     }
     if (this.deleteQueueController && url.pathname === '/api/v1/queues/delete' && req.method === 'POST') {
       await this.deleteQueueController.deleteQueue(req, res);
+      return;
+    }
+    if (this.pauseQueueMemberController && url.pathname === '/api/v1/queues/members/pause' && req.method === 'POST') {
+      await this.pauseQueueMemberController.setMemberPaused(req, res);
       return;
     }
     if (this.reportsController && url.pathname === '/api/v1/reports/queues' && req.method === 'GET') {

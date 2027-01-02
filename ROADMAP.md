@@ -156,6 +156,13 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
        1 nowy test serwisu (flaga `paused:true` trafia do parametrów); live na żywym Asterisku: SKIP —
        nie zaliczone. Łącznie 213/213 zielone.
 
+- [x] Wstrzymanie/wznowienie pojedynczego członka kolejki (iteracja 36): `pause-queue-member-service.ts` (weryfikacja
+       istnienia kolejki + UPDATE `queue_members.paused`; best-effort — dotyczy wyłącznie przyszłych rozmów,
+       AGENTS.md) + `rest/pause-queue-member-controller.ts` (zod; `queue`, `endpoint`, `paused` wymagane) +
+       trasa `POST /api/v1/queues/members/pause` w `RestServer`/`Application`;
+       8 testów (5 serwisu + 1 HTTP przez prawdziwy serwer + 2 walidacyjne przez kontroler);
+       live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 221/221 zielone.
+
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)
   - [x] Parser ramek AMI + klient TCP (login, reconnect, reconnect pending timer)

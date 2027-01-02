@@ -27,6 +27,8 @@ import { CreateQueueController } from '../rest/create-queue-controller.js';
 import { CreateQueueService } from '../queues/create-queue-service.js';
 import { DeleteQueueController } from '../rest/delete-queue-controller.js';
 import { DeleteQueueService } from '../queues/delete-queue-service.js';
+import { PauseQueueMemberController } from '../rest/pause-queue-member-controller.js';
+import { PauseQueueMemberService } from '../queues/pause-queue-member-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -213,6 +215,9 @@ export class Application {
       // Usuwanie kolejki (POST /api/v1/queues/delete): DELETE z `queues`/`queue_members`/`queue_call_reports`
       // dotyczy wyłącznie przyszłych rozmów; best-effort — błąd zapisu nie przerywa rozmów (AGENTS.md).
       new DeleteQueueController(new DeleteQueueService(queryPool)),
+      // Wstrzymanie/wznowienie pojedynczego członka kolejki (POST /api/v1/queues/members/pause):
+      // UPDATE queue_members.paused dotyczy wyłącznie przyszłych rozmów; best-effort (AGENTS.md).
+      new PauseQueueMemberController(new PauseQueueMemberService(queryPool)),
     );
   }
 

@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 35)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 36)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -128,6 +128,13 @@
   best-effort — dotyczy wyłącznie przyszłych rozmów, AGENTS.md). 1 nowy test serwisu (flaga `paused:true`
   w parametrach INSERT); istniejący test INSERT zaktualizowany o kolumnę `paused`.
   Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 213/213 zielone (frontend 4/4).
+
+- Etap 1 (wstrzymanie/wznowienie pojedynczego członka, iteracja 36): `queues/pause-queue-member-service.ts` —
+  weryfikacja istnienia kolejki w `queues` + UPDATE `queue_members.paused` (best-effort — błąd zapisu
+  gaszony; dotyczy wyłącznie przyszłych rozmów, AGENTS.md) + `rest/pause-queue-member-controller.ts`
+  (zod; `queue`, `endpoint` i `paused` wymagane) + trasa `POST /api/v1/queues/members/pause` w
+  `RestServer`/`Application`. 8 testów (5 serwisu + 1 HTTP przez prawdziwy serwer + 2 walidacyjne przez
+  kontroler). Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 221/221 zielone (frontend 4/4).
 
 - Etap 1 (transfer rozmowy, iteracja 26): `apps/backend/src/calls/transfer-message.ts` — czysty builder
   akcji AMI `Redirect` do kontekstu `transfer` (standardowy wzorzec Asterisk, bo AMI nie ma akcji `Transfer`)
