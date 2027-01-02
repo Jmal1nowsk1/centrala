@@ -15,6 +15,10 @@ export const appConfigSchema = z.object({
   databaseUrl: z.string().min(1).optional(),
   /** Opcjonalny adres Loki push API (Etap 5 — logi do Loki). Brak = logi pomijane, rozmowy działają dalej. */
   lokiUrl: z.string().min(1).optional(),
+  /** Opcjonalny host Asterisk dla rejestracji softphone'ów (PJSIP); brak = 127.0.0.1. */
+  sipHost: z.string().min(1).optional(),
+  /** Opcjonalny port PJSIP; brak = 5060. */
+  sipPort: z.coerce.number().int().positive().optional(),
 });
 
 export type AppConfig = z.infer<typeof appConfigSchema>;
@@ -29,5 +33,7 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     restPort: env.REST_PORT ?? 3001,
     databaseUrl: env.DATABASE_URL,
     lokiUrl: env.LOKI_URL,
+    sipHost: env.SIP_HOST,
+    sipPort: env.SIP_PORT,
   });
 }

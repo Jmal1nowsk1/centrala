@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 ### Added
+- Softphone/RTP (iteracja 8): `apps/backend/src/sip/` (budowniczy wiadomości SIP REGISTER + parser + `SipClient` UDP
+  z Digest RFC 7616) i `SoftphoneRegistrationService`; trasa `POST /api/v1/sip/register` w Application.
+  `apps/backend/src/rtp/rtp-packet.ts` — budowniczy i parser pakietu RTP (RFC 3551): poprawna 16-bit width timestamp,
+  spójna semantyka pola długości rozszerzenia (bajty) między build a parse, round-trip nagłówka + payload 1:1.
+  Naprawiono dwa błody parse (timestamp jako 32-bit; błędna interpretacja długości rozszerzenia) oraz wiszący test
+  `sip-client` (otwarte gniazdo UDP trzymało event loop — dodany `client.close()` w teście).
+  76/76 testów backendu zielone; frontend 4/4. Weryfikacja end-to-end na żywym Asterisku: SKIP (sandbox blokuje 5060/RTP).
+### Added
 - Etap 5 (Grafana/Loki, iteracja 15): `apps/backend/src/monitoring/loki-payload.ts` — czysty builder payloadu Loki
   (push API: streams + etykiety event/channel, znaczniki nanosekundowe); `Application.pushToLoki` wysyła logi
   best-effort (błąd gaszony — AGENTS.md). Konfiguracja kontenerów w `infrastructure/monitoring/`

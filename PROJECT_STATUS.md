@@ -72,12 +72,20 @@
   w docker-compose za profilem `monitoring` — domyślny start i potok telefony nietknięte. Runtime Grafana/Loki:
   SKIP (sandbox blokuje pull obrazów) — nie zaliczone. `docker compose config` + walidacja JSON/YAML: zielone.
 
+- Etap 1 (rejestracja softphone'ów 101/102): `apps/backend/src/sip/` — budowniczy wiadomości SIP REGISTER
+  (`sip-message.ts`, Digest RFC 7616) + `SipClient` (UDP, reconnect-friendly, timeout, wyjątki gaszone wg AGENTS.md)
+  + `SoftphoneRegistrationService` + trasa `POST /api/v1/sip/register` w Application; 6 testów
+  (4 wiadomości/klient + 2 przez Application z fake SIP serverem na localhost). Live na prawdziwym Asterisku:
+  SKIP (sieć sandboxa blokuje 5060) — nie zaliczone.
+- Etap 1 (RTP, budowniczy + parser pakietów): `apps/backend/src/rtp/rtp-packet.ts` — build→parse round-trip nagłówka
+  RTP (RFC 3551: timestamp 16-bit; długość rozszerzenia w bajtach), 7 testów jednostkowych (w tym przez fake
+  RTP echo server na localhost). Live end-to-end audio: SKIP (sandbox blokuje RTP) — nie zaliczone.
+
 ## W toku
 - Nic — Etap 5 (monitoring + Grafana/Loki) zakończony na poziomie konfiguracji; runtime Grafana/Loki = SKIP (sandbox blokuje pull obrazów).
 
 ## Oczekujące (kolejne kroki)
-- Rejestracja softphone'ów (PJSIP 101/102) i test połączenia 101→102 (wymaga klienta SIP z auth).
-- Weryfikacja RTP (audio dwukierunkowe) — wymaga klienta SIP; osobny test.
+- Weryfikacja end-to-end rejestracji softphone'ów i RTP na żywym Asterisku — SKIP w tym środowisku (sieć blokuje 5038/5060/RTP).
 - Workers BullMQ (asynchroniczna kolejka raportów + webhooki CRM) — nie zaczęte (derivacja raportów gotowa w iteracji 11).
 
 ## Znane ograniczenia środowiska

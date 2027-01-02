@@ -20,6 +20,8 @@ import { QueuesQueryService } from '../rest/queues-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
+import { SoftphoneController } from '../rest/softphone-controller.js';
+import { SoftphoneRegistrationService } from '../sip/softphone-service.js';
 import { MetricsRegistry } from '../monitoring/metrics-registry.js';
 import { toCallState } from '../realtime/call-state.js';
 import { buildLokiPayload } from '../monitoring/loki-payload.js';
@@ -132,6 +134,8 @@ export class Application {
       new EventsController(new EventsQueryService(queryPool)),
       new QueuesController(new QueuesQueryService(queryPool)),
       new ReportsController(new ReportsQueryService(queryPool)),
+      // Rejestracja softphone'ów (PJSIP): best-effort — błąd nie przerywa rozmów (AGENTS.md).
+      new SoftphoneController(new SoftphoneRegistrationService(config.sipHost ?? '127.0.0.1', config.sipPort ?? 5060)),
     );
   }
 

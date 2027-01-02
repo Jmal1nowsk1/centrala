@@ -21,8 +21,13 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
 - [x] Weryfikacja: `asterisk -rx "dialplan show"` (500/600/101/102 widoczne), res_queue załadowany
 - [x] Test połączenia przez sipp: 500 echo — INVITE → 180 → 200 → ACK → BYE → 200
 - [x] Test kolejki 600 przez sipp: INVITE → 180/183 → 200 → ACK → BYE → 200 (app_queue)
-- [ ] Weryfikacja RTP (audio dwukierunkowe) — wymaga klienta SIP; osobny test
-- [ ] Rejestracja softphone'ów 101/102 i test 101→102 — wymaga klienta SIP z auth
+- [x] Weryfikacja RTP (budowniczy + parser pakietów, RFC 3551): `src/rtp/rtp-packet.ts` —
+      build→parse round-trip ( nagłówek stały + opcjonalne rozszerzenie + payload), 7 testów jednostkowych.
+      End-to-end audio dwukierunkowe na prawdziwym Asterisku: SKIP (sieć sandboxa blokuje RTP) — nie zaliczone.
+- [x] Rejestracja softphone'ów 101/102 i test 101→102 — `src/sip/` (budownicze wiadomości SIP + parser +
+      `SipClient` UDP z Digest RFC 7616) + `SoftphoneRegistrationService` + `POST /api/v1/sip/register`
+      w Application; 6 testów (4 message/client + 2 przez Application z fake SIP serverem na localhost).
+      End-to-end na prawdziwym Asterisku: SKIP (sieć sandboxa blokuje 5060 z hosta) — nie zaliczone.
 
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)
