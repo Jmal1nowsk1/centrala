@@ -41,6 +41,8 @@ import { HangupController } from '../rest/hangup-controller.js';
 import { HangupService } from '../calls/hangup-service.js';
 import { TransferController } from '../rest/transfer-controller.js';
 import { TransferService } from '../calls/transfer-service.js';
+import { ConferenceController } from '../rest/conference-controller.js';
+import { ConferenceService } from '../calls/conference-service.js';
 import { IvrNavigationService } from '../ivr/ivr-navigation-service.js';
 import { OutboundOriginateService } from '../calls/originate-service.js';
 import { OutboundCampaignService } from '../campaigns/campaign-service.js';
@@ -181,6 +183,8 @@ export class Application {
       new HangupController(new HangupService(this.ami)),
       // Transfer rozmowy: AMI Action: Redirect do kontekstu transfer (best-effort, AGENTS.md).
       new TransferController(new TransferService(this.ami)),
+      // 3-way conference: AMI Action: Redirect do kontekstu conference (best-effort, AGENTS.md).
+      new ConferenceController(new ConferenceService(this.ami)),
     );
   }
 

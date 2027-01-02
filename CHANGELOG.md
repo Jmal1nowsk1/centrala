@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 ### Added
+- 3-way conference (iteracja 27): `apps/backend/src/calls/conference-message.ts` — czysty builder
+  akcji AMI `Redirect` do kontekstu `conference` (kanał + druga noga jako `Exten`; standardowy wzorzec
+  Asterisk — AMI nie ma akcji `Conference`) + `conference-service.ts` (`ConferenceService.joinConference`,
+  best-effort — wyjątek gaszony, AGENTS.md) + `rest/conference-controller.ts` (zod; `channel` i `target` wymagane)
+  + trasa `POST /api/v1/calls/conference` w `RestServer`/`Application`; kontekst dialplanu `[conference]`
+  w `extensions.conf` (`Answer()` + `ConfBridge(${EXTEN})`). 8 testów (2 budowniczy + 2 serwis +
+  3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost); live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 173/173 zielone; frontend 4/4 bez zmian.
 - Transfer rozmowy (iteracja 26): `apps/backend/src/calls/transfer-message.ts` — czysty builder
   akcji AMI `Redirect` do kontekstu `transfer` (cel = `Exten`; standardowy wzorzec Asterisk —
   AMI nie ma akcji `Transfer`) + `transfer-service.ts` (`TransferService.transfer`, best-effort — wyjątek gaszony, AGENTS.md)
