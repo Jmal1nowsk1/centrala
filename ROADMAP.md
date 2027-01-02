@@ -184,6 +184,16 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
         1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy); live na żywym Asterisku:
         SKIP — nie zaliczone. Łącznie 234/234 zielone.
 
+- [x] Podgląd dostępnych (niepauzowanych) członków kolejki (iteracja 40): `validation.ts`
+        (`availableMembersQuerySchema`; `queue` opcjonalny) +
+        `rest/available-members-query-service.ts` (tylko odczyt: `queue_members JOIN queues`,
+        warunek `NOT COALESCE(m.paused, false)`; best-effort — błąd zapytania zwraca pustą listę, nie przerywa
+        rozmów, AGENTS.md) + `rest/available-members-controller.ts` (zod) +
+        trasa `GET /api/v1/queues/members/available` w `RestServer`/`Application`;
+        5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja + 1 brak filtrów + walidacja 400 +
+        best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
+        Łącznie 239/239 zielone.
+
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)
   - [x] Parser ramek AMI + klient TCP (login, reconnect, reconnect pending timer)

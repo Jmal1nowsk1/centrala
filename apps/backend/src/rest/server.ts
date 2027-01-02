@@ -25,6 +25,7 @@ import type { DeleteQueueController } from './delete-queue-controller.js';
 import type { PauseQueueMemberController } from './pause-queue-member-controller.js';
 import type { MemberStatusController } from './member-status-controller.js';
 import type { MemberSummaryController } from './member-summary-controller.js';
+import type { AvailableMembersController } from './available-members-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -56,6 +57,7 @@ export class RestServer {
     private readonly pauseQueueMemberController?: PauseQueueMemberController,
     private readonly memberStatusController?: MemberStatusController,
     private readonly memberSummaryController?: MemberSummaryController,
+    private readonly availableMembersController?: AvailableMembersController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -161,6 +163,10 @@ export class RestServer {
     }
     if (this.memberSummaryController && url.pathname === '/api/v1/queues/members/summary' && req.method === 'GET') {
       await this.memberSummaryController.listMemberSummary(req, res);
+      return;
+    }
+    if (this.availableMembersController && url.pathname === '/api/v1/queues/members/available' && req.method === 'GET') {
+      await this.availableMembersController.listAvailableMembers(req, res);
       return;
     }
     if (this.queueMembersController && url.pathname === '/api/v1/queues/members' && req.method === 'GET') {
