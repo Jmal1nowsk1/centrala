@@ -183,3 +183,11 @@ export const quarterlyReportQuerySchema = z.object({
 });
 
 export type QuarterlyReportQuery = z.infer<typeof quarterlyReportQuerySchema>;
+
+export const yearlyReportQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export type YearlyReportQuery = z.infer<typeof yearlyReportQuerySchema>;
