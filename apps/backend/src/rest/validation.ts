@@ -69,3 +69,10 @@ export const queueReportRowSchema = z.object({
 });
 
 export type QueueReportRow = z.infer<typeof queueReportRowSchema>;
+
+export const queueMembersQuerySchema = z.object({
+  queue: z.string().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(500).default(100),
+});
+
+export type QueueMembersQuery = z.infer<typeof queueMembersQuerySchema>;

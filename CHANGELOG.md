@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- Podgląd członków kolejki (iteracja 29): `apps/backend/src/rest/queue-members-query-service.ts` — czyste zapytanie
+  SELECT do `queue_members` JOIN `queues` (tylko odczyt — nie dotyka trwających rozmów, AGENTS.md) +
+  `rest/queue-members-controller.ts` (zod; filtr `queue` + `limit`) + trasa `GET /api/v1/queues/members`
+  w `RestServer`/`Application`. 3 testy (1 HTTP przez prawdziwy serwer + 2 walidacyjne przez kontroler);
+  live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 185/185 zielone; frontend 4/4 bez zmian.
 - Opuszczanie konference — unconference (iteracja 28): `apps/backend/src/calls/unconference-message.ts` —
   czysty builder akcji AMI `Redirect` do kontekstu `unconference` (standardowy wzorzec Asterisk — AMI nie ma
   akcji `ConferenceLeave`; Redirect przerywa ConfBridge i kończy nogę w kontekście `unconference`) +

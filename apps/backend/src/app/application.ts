@@ -17,6 +17,8 @@ import { EventsController } from '../rest/events-controller.js';
 import { EventsQueryService } from '../rest/events-query-service.js';
 import { QueuesController } from '../rest/queues-controller.js';
 import { QueuesQueryService } from '../rest/queues-query-service.js';
+import { QueueMembersController } from '../rest/queue-members-controller.js';
+import { QueueMembersQueryService } from '../rest/queue-members-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -189,6 +191,8 @@ export class Application {
       new ConferenceController(new ConferenceService(this.ami)),
       // Opuszczenie konference (unconference): AMI Action: Redirect do kontekstu unconference (best-effort, AGENTS.md).
       new UnconferenceController(new UnconferenceService(this.ami)),
+      // Członkowie kolejki (GET /api/v1/queues/members): tylko odczyt SELECT — nie przerywa rozmów (AGENTS.md).
+      new QueueMembersController(new QueueMembersQueryService(queryPool)),
     );
   }
 
