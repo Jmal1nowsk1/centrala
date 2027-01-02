@@ -19,6 +19,7 @@ import type { ConferenceController } from './conference-controller.js';
 import type { UnconferenceController } from './unconference-controller.js';
 import type { QueueMembersController } from './queue-members-controller.js';
 import type { AddQueueMemberController } from './add-queue-member-controller.js';
+import type { RemoveQueueMemberController } from './remove-queue-member-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -44,6 +45,7 @@ export class RestServer {
     private readonly unconferenceController?: UnconferenceController,
     private readonly queueMembersController?: QueueMembersController,
     private readonly addQueueMemberController?: AddQueueMemberController,
+    private readonly removeQueueMemberController?: RemoveQueueMemberController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -137,6 +139,10 @@ export class RestServer {
     }
     if (this.addQueueMemberController && url.pathname === '/api/v1/queues/members' && req.method === 'POST') {
       await this.addQueueMemberController.addMember(req, res);
+      return;
+    }
+    if (this.removeQueueMemberController && url.pathname === '/api/v1/queues/members/remove' && req.method === 'POST') {
+      await this.removeQueueMemberController.removeMember(req, res);
       return;
     }
     res.writeHead(404, { 'Content-Type': 'application/json' });

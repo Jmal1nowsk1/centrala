@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Usuwanie członka z kolejki (iteracja 31): `apps/backend/src/queues/remove-queue-member-service.ts` —
+  weryfikacja istnienia kolejki w `queues` + DELETE z `queue_members` (best-effort — błąd zapisu
+  gaszony, `ok:false`; dotyczy wyłącznie przyszłych rozmów, AGENTS.md) +
+  `rest/remove-queue-member-controller.ts` (zod; `queue` i `endpoint` wymagane) +
+  trasa `POST /api/v1/queues/members/remove` w `RestServer`/`Application`.
+  7 testów (4 serwisu + 1 HTTP przez prawdziwy serwer + 2 walidacyjne przez kontroler);
+  live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 198/198 zielone; frontend 4/4 bez zmian.
 - Dodawanie członka do kolejki (iteracja 30): `apps/backend/src/queues/add-queue-member-service.ts` —
   weryfikacja istnienia kolejki w `queues` + INSERT do `queue_members` (best-effort — błąd zapisu
   gaszony, `ok:false`; insert dotyczy wyłącznie przyszłych rozmów, AGENTS.md) +
