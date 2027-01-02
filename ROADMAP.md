@@ -299,6 +299,19 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
          best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
          Łącznie 289/289 zielone.
 
+ - [x] Kwartalny podział statystyki raportów (iteracja 51): `validation.ts`
+         (`quarterlyReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+         `rest/quarterly-report-query-service.ts` (tylko odczyt: `queue_call_reports JOIN queues`,
+         `GROUP BY date_trunc('quarter', occurred_at AT TIME ZONE 'UTC')` — podział po kwartałach
+         z licznikami answered/abandoned/other; komplementuje dzienny `GET /api/v1/reports/daily`,
+         godzinowy `GET /api/v1/reports/hourly`, miesięczny `GET /api/v1/reports/monthly` i tygodniowy
+         `GET /api/v1/reports/weekly`; best-effort — błąd zapytania zwraca pustą listę, nie przerywa
+         rozmów, AGENTS.md) + `rest/quarterly-report-controller.ts` (zod) +
+         trasa `GET /api/v1/reports/quarterly` w `RestServer`/`Application`;
+         5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja + 1 brak filtrów + walidacja 400 +
+         best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
+         Łącznie 294/294 zielone.
+
  - [x] Dzienny podział statystyki raportów (iteracja 47): `validation.ts`
          (`dailyReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
          `rest/daily-report-query-service.ts` (tylko odczyt: `queue_call_reports JOIN queues`,
