@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 ### Added
+- Opuszczanie konference — unconference (iteracja 28): `apps/backend/src/calls/unconference-message.ts` —
+  czysty builder akcji AMI `Redirect` do kontekstu `unconference` (standardowy wzorzec Asterisk — AMI nie ma
+  akcji `ConferenceLeave`; Redirect przerywa ConfBridge i kończy nogę w kontekście `unconference`) +
+  `unconference-service.ts` (`UnconferenceService.leaveConference`, best-effort — wyjątek gaszony, AGENTS.md) +
+  `rest/unconference-controller.ts` (zod; `channel` wymagane, `target` opcjonalny — cel po opuszczeniu) +
+  trasa `POST /api/v1/calls/unconference` w `RestServer`/`Application`; kontekst dialplanu `[unconference]`
+  w `extensions.conf` (`Answer()` + `Hangup()`). 9 testów (3 budowniczy + 2 serwis + 3 HTTP przez
+  kontroler + 1 e2e przez fake AMI TCP na localhost); live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 182/182 zielone; frontend 4/4 bez zmian.
 - 3-way conference (iteracja 27): `apps/backend/src/calls/conference-message.ts` — czysty builder
   akcji AMI `Redirect` do kontekstu `conference` (kanał + druga noga jako `Exten`; standardowy wzorzec
   Asterisk — AMI nie ma akcji `Conference`) + `conference-service.ts` (`ConferenceService.joinConference`,

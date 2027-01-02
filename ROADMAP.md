@@ -99,6 +99,15 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
          kontekst dialplanu `[conference]` (`Answer()` + `ConfBridge(${EXTEN})`) w `extensions.conf`;
          8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
          live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 173/173 zielone.
+- [x] Opuszczanie konference — unconference (iteracja 28): `src/calls/unconference-message.ts` (czysty builder
+         `Action: Redirect` do kontekstu `unconference` — standardowy wzorzec Asterisk, bo AMI nie ma akcji
+         `ConferenceLeave`; Redirect przerywa ConfBridge i koniec nogi) +
+         `unconference-service.ts` (`UnconferenceService.leaveConference`, best-effort — wyjątek gaszony, AGENTS.md) +
+         `rest/unconference-controller.ts` (zod; `channel` wymagane, `target` opcjonalny) +
+         trasa `POST /api/v1/calls/unconference` w `RestServer`/`Application`;
+         kontekst dialplanu `[unconference]` (`Answer()` + `Hangup()`) w `extensions.conf`;
+         9 testów (3 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
+         live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 182/182 zielone.
 
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)

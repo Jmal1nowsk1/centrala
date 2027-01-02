@@ -43,6 +43,8 @@ import { TransferController } from '../rest/transfer-controller.js';
 import { TransferService } from '../calls/transfer-service.js';
 import { ConferenceController } from '../rest/conference-controller.js';
 import { ConferenceService } from '../calls/conference-service.js';
+import { UnconferenceController } from '../rest/unconference-controller.js';
+import { UnconferenceService } from '../calls/unconference-service.js';
 import { IvrNavigationService } from '../ivr/ivr-navigation-service.js';
 import { OutboundOriginateService } from '../calls/originate-service.js';
 import { OutboundCampaignService } from '../campaigns/campaign-service.js';
@@ -185,6 +187,8 @@ export class Application {
       new TransferController(new TransferService(this.ami)),
       // 3-way conference: AMI Action: Redirect do kontekstu conference (best-effort, AGENTS.md).
       new ConferenceController(new ConferenceService(this.ami)),
+      // Opuszczenie konference (unconference): AMI Action: Redirect do kontekstu unconference (best-effort, AGENTS.md).
+      new UnconferenceController(new UnconferenceService(this.ami)),
     );
   }
 

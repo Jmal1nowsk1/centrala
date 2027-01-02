@@ -16,6 +16,7 @@ import type { ActiveCallsController } from './active-calls-controller.js';
 import type { HangupController } from './hangup-controller.js';
 import type { TransferController } from './transfer-controller.js';
 import type { ConferenceController } from './conference-controller.js';
+import type { UnconferenceController } from './unconference-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -38,6 +39,7 @@ export class RestServer {
     private readonly hangupController?: HangupController,
     private readonly transferController?: TransferController,
     private readonly conferenceController?: ConferenceController,
+    private readonly unconferenceController?: UnconferenceController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -119,6 +121,10 @@ export class RestServer {
     }
     if (this.conferenceController && url.pathname === '/api/v1/calls/conference' && req.method === 'POST') {
       await this.conferenceController.conference(req, res);
+      return;
+    }
+    if (this.unconferenceController && url.pathname === '/api/v1/calls/unconference' && req.method === 'POST') {
+      await this.unconferenceController.unconference(req, res);
       return;
     }
     res.writeHead(404, { 'Content-Type': 'application/json' });

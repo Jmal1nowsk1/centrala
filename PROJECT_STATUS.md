@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 27)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 28)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -73,6 +73,16 @@
   w `extensions.conf` (`Answer()` + `ConfBridge(${EXTEN})`). 8 testów (2 budowniczy + 2 serwis + 3 HTTP przez
   kontroler + 1 e2e przez fake AMI TCP na localhost). Live na żywym Asterisku: SKIP — nie zaliczone.
   Łącznie 173/173 zielone (frontend 4/4).
+
+- Etap 1 (opuszczanie konference — unconference, iteracja 28): `apps/backend/src/calls/unconference-message.ts` —
+  czysty builder akcji AMI `Redirect` do kontekstu `unconference` (kanał + opcjonalny `Exten` = cel po opuszczeniu;
+  standardowy wzorzec Asterisk, bo AMI nie ma akcji `ConferenceLeave`; Redirect przerywa ConfBridge) +
+  `unconference-service.ts` (`UnconferenceService.leaveConference`, best-effort — wyjątek gaszony, AGENTS.md) +
+  `rest/unconference-controller.ts` (zod; `channel` wymagane, `target` opcjonalny) +
+  trasa `POST /api/v1/calls/unconference` w `RestServer`/`Application`; kontekst dialplanu `[unconference]`
+  w `extensions.conf` (`Answer()` + `Hangup()`). 9 testów (3 budowniczy + 2 serwis + 3 HTTP przez
+  kontroler + 1 e2e przez fake AMI TCP na localhost). Live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 182/182 zielone (frontend 4/4).
 
 - Etap 1 (transfer rozmowy, iteracja 26): `apps/backend/src/calls/transfer-message.ts` — czysty builder
   akcji AMI `Redirect` do kontekstu `transfer` (standardowy wzorzec Asterisk, bo AMI nie ma akcji `Transfer`)
