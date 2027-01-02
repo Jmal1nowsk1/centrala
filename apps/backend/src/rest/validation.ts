@@ -119,3 +119,11 @@ export const answeredCallsQuerySchema = z.object({
 });
 
 export type AnsweredCallsQuery = z.infer<typeof answeredCallsQuerySchema>;
+
+export const otherCallsQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export type OtherCallsQuery = z.infer<typeof otherCallsQuerySchema>;

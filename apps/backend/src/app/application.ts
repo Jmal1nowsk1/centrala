@@ -41,6 +41,8 @@ import { AbandonedCallsController } from '../rest/abandoned-calls-controller.js'
 import { AbandonedCallsQueryService } from '../rest/abandoned-calls-query-service.js';
 import { AnsweredCallsController } from '../rest/answered-calls-controller.js';
 import { AnsweredCallsQueryService } from '../rest/answered-calls-query-service.js';
+import { OtherCallsController } from '../rest/other-calls-controller.js';
+import { OtherCallsQueryService } from '../rest/other-calls-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -248,6 +250,9 @@ export class Application {
       // Szczegóły odebranych rozmów (GET /api/v1/reports/answered-calls): tylko odczyt SELECT —
       // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new AnsweredCallsController(new AnsweredCallsQueryService(queryPool)),
+      // Szczegóły rozmów z nieznanym wynikiem (GET /api/v1/reports/other-calls): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new OtherCallsController(new OtherCallsQueryService(queryPool)),
     );
   }
 

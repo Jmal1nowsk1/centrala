@@ -227,6 +227,17 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
         best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
         Łącznie 254/254 zielone.
 
+- [x] Lista szczegółowa rozmów z nieznanym wynikiem (iteracja 44): `validation.ts`
+        (`otherCallsQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+        `rest/other-calls-query-service.ts` (tylko odczyt: `queue_call_reports JOIN queues`,
+        warunek `outcome = 'other'`; komplementuje agregację `GET /api/v1/reports/queues` — ten endpoint
+        zwraca szczegóły per wywołanie; best-effort — błąd zapytania zwraca pustą listę, nie przerywa
+        rozmów, AGENTS.md) + `rest/other-calls-controller.ts` (zod) +
+        trasa `GET /api/v1/reports/other-calls` w `RestServer`/`Application`;
+        5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja + 1 brak filtrów + walidacja 400 +
+        best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
+        Łącznie 259/259 zielone.
+
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)
   - [x] Parser ramek AMI + klient TCP (login, reconnect, reconnect pending timer)
