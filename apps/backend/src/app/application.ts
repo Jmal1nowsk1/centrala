@@ -78,6 +78,8 @@ import { AnswerRateTrendController } from '../rest/answer-rate-trend-controller.
 import { AnswerRateTrendQueryService } from '../rest/answer-rate-trend-query-service.js';
 import { MonthlyAnswerRateController } from '../rest/monthly-answer-rate-controller.js';
 import { MonthlyAnswerRateQueryService } from '../rest/monthly-answer-rate-query-service.js';
+import { MonthlyAbandonRateController } from '../rest/monthly-abandon-rate-controller.js';
+import { MonthlyAbandonRateQueryService } from '../rest/monthly-abandon-rate-query-service.js';
 import { QueueRankingQueryService } from '../rest/queue-ranking-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
@@ -343,6 +345,9 @@ export class Application {
       // Miesięczny trend wskaźnika odebrań (GET /api/v1/reports/monthly-answer-rate): tylko odczyt SELECT —
       // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new MonthlyAnswerRateController(new MonthlyAnswerRateQueryService(queryPool)),
+      // Miesięczny trend wskaźnika porzuceń (GET /api/v1/reports/monthly-abandon-rate): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new MonthlyAbandonRateController(new MonthlyAbandonRateQueryService(queryPool)),
     );
   }
 

@@ -48,6 +48,7 @@ import type { AbandonRateAlertsController } from './abandon-rate-alerts-controll
 import type { AbandonRateTrendController } from './abandon-rate-trend-controller.js';
 import type { AnswerRateTrendController } from './answer-rate-trend-controller.js';
 import type { MonthlyAnswerRateController } from './monthly-answer-rate-controller.js';
+import type { MonthlyAbandonRateController } from './monthly-abandon-rate-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -102,6 +103,7 @@ export class RestServer {
     private readonly abandonRateTrendController?: AbandonRateTrendController,
     private readonly answerRateTrendController?: AnswerRateTrendController,
     private readonly monthlyAnswerRateController?: MonthlyAnswerRateController,
+    private readonly monthlyAbandonRateController?: MonthlyAbandonRateController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -227,6 +229,10 @@ export class RestServer {
     }
     if (this.monthlyAnswerRateController && url.pathname === '/api/v1/reports/monthly-answer-rate' && req.method === 'GET') {
       await this.monthlyAnswerRateController.listMonthlyAnswerRate(req, res);
+      return;
+    }
+    if (this.monthlyAbandonRateController && url.pathname === '/api/v1/reports/monthly-abandon-rate' && req.method === 'GET') {
+      await this.monthlyAbandonRateController.listMonthlyAbandonRate(req, res);
       return;
     }
     if (this.softphoneController && url.pathname === '/api/v1/sip/register' && req.method === 'POST') {

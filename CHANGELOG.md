@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 ### Added
+- Miesięczny trend wskaźnika porzuceń abandon rate (iteracja 63): `monthlyAbandonRateQuerySchema` (zod;
+  `queue`/`from`/`to` opcjonalne) + `monthly-abandon-rate-query-service.ts` (tylko odczyt
+  `queue_call_reports JOIN queues`, `GROUP BY month` — szeregowy podział miesięczny z
+  wskaźnikiem abandonRate = abandoned/total (0 gdy w danym miesiącu brak rozmów);
+  komplementuje `GET /api/v1/reports/monthly-answer-rate` (miesięczny szereg odebrań),
+  `GET /api/v1/reports/abandon-rate-trend` (dzienny szereg) oraz `GET /api/v1/reports/monthly`
+  (podział liczników); best-effort — błąd zapytania zwraca pustą serię, nie przerywa rozmów,
+  AGENTS.md) + `monthly-abandon-rate-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/monthly-abandon-rate` w `RestServer`/`Application`. 6 testów (1 HTTP przez
+  prawdziwy serwer + 1 SQL/parametryzacja + 1 zakres from/to z GROUP BY month + 1 brak filtrów +
+  1 walidacja 400 + 1 best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 360/360 zielone; frontend bez zmian (typecheck czysty).
 - Miesięczny trend wskaźnika odebrań answer rate (iteracja 62): `monthlyAnswerRateQuerySchema` (zod;
   `queue`/`from`/`to` opcjonalne) + `monthly-answer-rate-query-service.ts` (tylko odczyt
   `queue_call_reports JOIN queues`, `GROUP BY month` — szeregowy podział miesięczny z
