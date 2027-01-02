@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Podgląd niedostępnych (wstrzymanych) członków kolejki (iteracja 41): `unavailableMembersQuerySchema` (zod;
+  `queue` opcjonalny) + `unavailable-members-query-service.ts` (tylko odczyt `queue_members JOIN queues`,
+  warunek `COALESCE(m.paused, false)` — komplementuje widok `available` z iteracji 40; best-effort — błąd
+  zapytania zwraca pustą listę, nie przerywa rozmów, AGENTS.md) + `unavailable-members-controller.ts` (zod) +
+  trasa `GET /api/v1/queues/members/unavailable` w `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy
+  serwer + 1 SQL/parametryzacja + 1 brak filtrów + 1 walidacja 400 + 1 best-effort przy awarii bazy); live na
+  żywym Asterisku: SKIP — nie zaliczone. Łącznie 244/244 zielone; frontend 4/4 bez zmian.
 - Podgląd dostępnych (niepauzowanych) członków kolejki (iteracja 40): `availableMembersQuerySchema` (zod;
   `queue` opcjonalny) + `available-members-query-service.ts` (tylko odczyt `queue_members JOIN queues`,
   warunek `NOT COALESCE(m.paused, false)`; best-effort — błąd zapytania zwraca pustą listę, nie przerywa rozmów,

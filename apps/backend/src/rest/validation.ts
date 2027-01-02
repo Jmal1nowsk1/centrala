@@ -97,3 +97,9 @@ export const availableMembersQuerySchema = z.object({
 });
 
 export type AvailableMembersQuery = z.infer<typeof availableMembersQuerySchema>;
+
+export const unavailableMembersQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+});
+
+export type UnavailableMembersQuery = z.infer<typeof unavailableMembersQuerySchema>;

@@ -1,6 +1,14 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 40)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 41)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (podgląd niedostępnych/wstrzymanych członków kolejki, iteracja 41): `rest/validation.ts`
+  (`unavailableMembersQuerySchema`; `queue` opcjonalny) + `rest/unavailable-members-query-service.ts` (tylko odczyt
+  `queue_members JOIN queues`, warunek `COALESCE(m.paused, false)` — komplementuje widok `available` z
+  iteracji 40; best-effort — błąd zapytania zwraca pustą listę, rozmowy nietknięte, AGENTS.md) +
+  `rest/unavailable-members-controller.ts` (zod) + trasa `GET /api/v1/queues/members/unavailable` w
+  `RestServer`/`Application`. 5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja + 1 brak filtrów +
+  1 walidacja 400 + 1 best-effort przy awarii bazy). Live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 244/244 zielone (frontend 4/4 bez zmian, typecheck czysty).
 - Etap 1 (podgląd dostępnych członków kolejki, iteracja 40): `rest/validation.ts`
   (`availableMembersQuerySchema`; `queue` opcjonalny) + `rest/available-members-query-service.ts` (tylko odczyt
   `queue_members JOIN queues`, warunek `NOT COALESCE(m.paused, false)`; best-effort — błąd zapytania zwraca

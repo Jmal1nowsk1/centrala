@@ -35,6 +35,8 @@ import { MemberSummaryController } from '../rest/member-summary-controller.js';
 import { MemberSummaryQueryService } from '../rest/member-summary-query-service.js';
 import { AvailableMembersController } from '../rest/available-members-controller.js';
 import { AvailableMembersQueryService } from '../rest/available-members-query-service.js';
+import { UnavailableMembersController } from '../rest/unavailable-members-controller.js';
+import { UnavailableMembersQueryService } from '../rest/unavailable-members-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -233,6 +235,9 @@ export class Application {
       // Podgląd dostępnych (niepauzowanych) członków kolejki (GET /api/v1/queues/members/available):
       // tylko odczyt SELECT — nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
       new AvailableMembersController(new AvailableMembersQueryService(queryPool)),
+      // Podgląd niedostępnych (wstrzymanych) członków kolejki (GET /api/v1/queues/members/unavailable):
+      // tylko odczyt SELECT — nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new UnavailableMembersController(new UnavailableMembersQueryService(queryPool)),
     );
   }
 
