@@ -159,3 +159,11 @@ export const hourlyReportQuerySchema = z.object({
 });
 
 export type HourlyReportQuery = z.infer<typeof hourlyReportQuerySchema>;
+
+export const monthlyReportQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export type MonthlyReportQuery = z.infer<typeof monthlyReportQuerySchema>;
