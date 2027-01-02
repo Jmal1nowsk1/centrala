@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Podgląd stanu członków kolejki (iteracja 37): `apps/backend/src/rest/member-status-query-service.ts` —
+  czysty odczyt `queue_members JOIN queues` (filtry `queue`/`endpoint`, SQL parametryzowany; tylko SELECT —
+  nie dotyka trwających rozmów, AGENTS.md) + `rest/member-status-controller.ts` (zod; `queue`/`endpoint` opcjonalne;
+  best-effort — błąd zapytania zwraca pustą listę) + trasa `GET /api/v1/queues/members/status` w
+  `RestServer`/`Application`. 6 testów (1 HTTP przez prawdziwy serwer + 3 SQL/parametryzacja + 1 walidacja 400 +
+  1 best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 227/227 zielone;
+  frontend 4/4 bez zmian.
 - Wstrzymanie/wznowienie pojedynczego członka kolejki (iteracja 36): `apps/backend/src/queues/pause-queue-member-service.ts` —
   weryfikacja istnienia kolejki w `queues` + `UPDATE queue_members SET paused` (best-effort — błąd zapisu
   gaszony; dotyczy wyłącznie przyszłych rozmów, AGENTS.md) + `rest/pause-queue-member-controller.ts`

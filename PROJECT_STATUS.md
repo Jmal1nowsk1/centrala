@@ -1,6 +1,13 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 36)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 37)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (podgląd stanu członków kolejki, iteracja 37): `apps/backend/src/rest/member-status-query-service.ts` —
+  tylko odczyt SELECT `queue_members JOIN queues` z opcjonalnymi filtrami `queue`/`endpoint` (SQL
+  parametryzowany; nie dotyka trwających rozmów, AGENTS.md) + `rest/member-status-controller.ts`
+  (zod; `queue`/`endpoint` opcjonalne; best-effort — błąd zapytania zwraca pustą listę) + trasa
+  `GET /api/v1/queues/members/status` w `RestServer`/`Application`. 6 testów (1 HTTP przez prawdziwy serwer +
+  3 SQL/parametryzacja + 1 walidacja 400 + 1 best-effort przy awarii bazy). Live na żywym Asterisku:
+  SKIP — nie zaliczone. Łącznie 227/227 zielone (frontend 4/4).
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
 - README.md, AGENTS.md.
 - Inicjalizowane lokalne repo git (commit `5be2c3e`; bez push — bez zgody).

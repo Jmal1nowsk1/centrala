@@ -29,6 +29,8 @@ import { DeleteQueueController } from '../rest/delete-queue-controller.js';
 import { DeleteQueueService } from '../queues/delete-queue-service.js';
 import { PauseQueueMemberController } from '../rest/pause-queue-member-controller.js';
 import { PauseQueueMemberService } from '../queues/pause-queue-member-service.js';
+import { MemberStatusController } from '../rest/member-status-controller.js';
+import { MemberStatusQueryService } from '../rest/member-status-query-service.js';
 import { ReportsController } from '../rest/reports-controller.js';
 import { ReportsQueryService } from '../rest/reports-query-service.js';
 import { RestServer } from '../rest/server.js';
@@ -218,6 +220,9 @@ export class Application {
       // Wstrzymanie/wznowienie pojedynczego członka kolejki (POST /api/v1/queues/members/pause):
       // UPDATE queue_members.paused dotyczy wyłącznie przyszłych rozmów; best-effort (AGENTS.md).
       new PauseQueueMemberController(new PauseQueueMemberService(queryPool)),
+      // Podgląd stanu członków kolejki (GET /api/v1/queues/members/status): tylko odczyt SELECT —
+      // nie przerywa rozmów; błąd zapytania jest gaszony (degradacja, AGENTS.md).
+      new MemberStatusController(new MemberStatusQueryService(queryPool)),
     );
   }
 
