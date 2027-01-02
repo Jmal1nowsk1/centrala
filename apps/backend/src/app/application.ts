@@ -25,6 +25,8 @@ import { SoftphoneRegistrationService } from '../sip/softphone-service.js';
 import { CallsController } from '../rest/calls-controller.js';
 import { CampaignsController } from '../rest/campaigns-controller.js';
 import { IvrController } from '../rest/ivr-controller.js';
+import { CallbacksController } from '../rest/callbacks-controller.js';
+import { CallbackService } from '../callbacks/callback-service.js';
 import { IvrNavigationService } from '../ivr/ivr-navigation-service.js';
 import { OutboundOriginateService } from '../calls/originate-service.js';
 import { OutboundCampaignService } from '../campaigns/campaign-service.js';
@@ -148,6 +150,9 @@ export class Application {
       new CampaignsController(new OutboundCampaignService(new OutboundOriginateService(this.ami))),
       // IVR: translacja DTMF -> kolejka docelowa (best-effort, AGENTS.md).
       new IvrController(new IvrNavigationService(new OutboundOriginateService(this.ami))),
+      // Callback klienta: żądanie oddzwonienia (best-effort, AGENTS.md).
+      // CallbackService wysyła przez surowy port akcji (AmiClient.sendRawAction), bo buduje własną akcje Originate.
+      new CallbacksController(new CallbackService(this.ami)),
     );
   }
 

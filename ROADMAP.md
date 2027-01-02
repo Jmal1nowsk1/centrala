@@ -42,6 +42,12 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
       trasa `POST /api/v1/ivr/navigate` w `RestServer`/`Application`; 11 testów (4 budowniczy/serwis +
       3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost + walidacja JSON);
       live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 103/103 zielone.
+- [x] Callback klienta (oddzwońnienie): `src/callbacks/callback-message.ts` (czysty builder `Action: Originate`
+       dla żądania oddzwonienia: kanał klienta -> Extn = kolejka docelowa) + `callback-service.ts`
+       (`CallbackService.requestCallback`, best-effort — wyjątki gaszone, AGENTS.md) +
+       `rest/callbacks-controller.ts` (zod) + trasa `POST /api/v1/callbacks/request` w `RestServer`/`Application`;
+       8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
+       live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 111/111 zielone (frontend 4/4).
 
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)

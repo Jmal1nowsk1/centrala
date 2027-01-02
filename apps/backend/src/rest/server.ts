@@ -7,6 +7,7 @@ import type { SoftphoneController } from './softphone-controller.js';
 import type { CallsController } from './calls-controller.js';
 import type { CampaignsController } from './campaigns-controller.js';
 import type { IvrController } from './ivr-controller.js';
+import type { CallbacksController } from './callbacks-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -20,6 +21,7 @@ export class RestServer {
     private readonly callsController?: CallsController,
     private readonly campaignsController?: CampaignsController,
     private readonly ivrController?: IvrController,
+    private readonly callbacksController?: CallbacksController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -65,6 +67,10 @@ export class RestServer {
     }
     if (this.ivrController && url.pathname === '/api/v1/ivr/navigate' && req.method === 'POST') {
       await this.ivrController.navigate(req, res);
+      return;
+    }
+    if (this.callbacksController && url.pathname === '/api/v1/callbacks/request' && req.method === 'POST') {
+      await this.callbacksController.requestCallback(req, res);
       return;
     }
     res.writeHead(404, { 'Content-Type': 'application/json' });

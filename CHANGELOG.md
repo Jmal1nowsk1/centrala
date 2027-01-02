@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 ### Added
+- Callback klienta (iteracja 19): `apps/backend/src/callbacks/callback-message.ts` — czysty builder
+  akcji AMI `Originate` dla żądania oddzwonienia (klient -> kolejka docelowa) + `callback-service.ts`
+  (`CallbackService.requestCallback`, best-effort — błąd wysyłki gaszony, AGENTS.md) +
+  `rest/callbacks-controller.ts` (zod) + trasa `POST /api/v1/callbacks/request` w `RestServer`/`Application`.
+  8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
+  live na żywym Asterisku: SKIP (sandbox blokuje 5038) — nie zaliczone. Łącznie 111/111 zielone; frontend 4/4.
 - IVR menu (iteracja 18): `apps/backend/src/ivr/ivr-menu.ts` — czysty resolver `resolveIvrSelection`
   (ostatnia cyfra DTMF = wybór; spoza opcji menu -> `unknown_digit`) + `renderIvrMenuText` (deterministyczny tekst);
   `apps/backend/src/ivr/ivr-navigation-service.ts` — `IvrNavigationService.navigate` (matched -> best-effort
