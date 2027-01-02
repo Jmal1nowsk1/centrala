@@ -37,6 +37,8 @@ import { ActiveCallsController } from '../rest/active-calls-controller.js';
 import { ActiveCallsQueryService } from '../rest/active-calls-query-service.js';
 import { RedirectController } from '../rest/redirect-controller.js';
 import { RedirectService } from '../calls/redirect-service.js';
+import { HangupController } from '../rest/hangup-controller.js';
+import { HangupService } from '../calls/hangup-service.js';
 import { IvrNavigationService } from '../ivr/ivr-navigation-service.js';
 import { OutboundOriginateService } from '../calls/originate-service.js';
 import { OutboundCampaignService } from '../campaigns/campaign-service.js';
@@ -173,6 +175,8 @@ export class Application {
       new PauseQueueController(new PauseQueueService(this.ami)),
       // Podgląd aktywnych rozmów: czyste zapytanie do asterisk_events (tylko odczyt, bez sterowania).
       new ActiveCallsController(new ActiveCallsQueryService(queryPool)),
+      // Kończenie aktywnej rozmowy: AMI Action: Redirect do kontekstu hangup (best-effort, AGENTS.md).
+      new HangupController(new HangupService(this.ami)),
     );
   }
 

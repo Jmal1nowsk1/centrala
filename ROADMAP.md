@@ -78,6 +78,13 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
        `rest/active-calls-controller.ts` (zod) + trasa `GET /api/v1/calls/active` w `RestServer`/`Application`;
        6 testów (2 serwisu + 3 HTTP przez kontroler + 1 przez Application bez bazy — pusta lista, nie błąd);
        live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 149/149 zielone.
+- [x] Kończenie aktywnej rozmowy — hangup (iteracja 25): `src/calls/hangup-message.ts` (czysty builder `Action: Redirect`
+        do kontekstu `hangup`; standardowy wzorzec Asterisk — AMI nie ma akcji `Hangup`) +
+        `hangup-service.ts` (`HangupService.hangup`, best-effort — wyjątek gaszony, AGENTS.md) +
+        `rest/hangup-controller.ts` (zod; `channel` wymagane) + trasa `POST /api/v1/calls/hangup`
+        w `RestServer`/`Application`; kontekst dialplanu `[hangup]` (`Hangup()` na exten `s`) w `extensions.conf`;
+        8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
+        live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 157/157 zielone.
 
 ### Etap 2 — Backend NestJS (API + AMI) 🔄
 - [x] Client AMI (reconnect z backoffem, idempotencja eventów — UNIQUE na event_id w PG)

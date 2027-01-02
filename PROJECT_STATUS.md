@@ -1,4 +1,4 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 24)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 25)
 
 ## Zrobione (zweryfikowane)
 - Struktura katalogów monorepo (apps/, packages/, infrastructure/, docs/, tests/).
@@ -64,6 +64,14 @@
   wyjątek gaszony (degradacja zgodna z AGENTS.md). 4 testy jednostkowe + 1 integracyjny HTTP, wszystkie zielone
   (łącznie 47/47). Weryfikacja end-to-end na prawdziwym PG: GET /supervisor → 200 + nazwa kolejki w HTML.
   Grafana/Loki: pending (konfiguracja kontenerów).
+
+- Etap 1 (kończenie aktywnej rozmowy — hangup, iteracja 25): `apps/backend/src/calls/hangup-message.ts` — czysty builder
+  akcji AMI `Redirect` do kontekstu `hangup` (ekstensja `s`; standardowy wzorzec Asterisk, bo AMI nie ma akcji `Hangup`)
+  + `hangup-service.ts` (`HangupService.hangup`, best-effort — wyjątek gaszony, AGENTS.md)
+  + `rest/hangup-controller.ts` (zod; `channel` wymagane) + trasa `POST /api/v1/calls/hangup`
+  w `RestServer`/`Application`; kontekst dialplanu `[hangup]` w `extensions.conf` (`Hangup()` na exten `s`).
+  8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost).
+  Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 157/157 zielone (frontend 4/4).
 
 - Etap 1 (podgląd aktywnych rozmów, iteracja 24): `apps/backend/src/rest/active-calls-query-service.ts` —
   czyste zapytanie SQL do `asterisk_events` (aktywna rozmowa = DialStart/DialBegin bez DialEnd/DialHangup) +

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- Kończenie aktywnej rozmowy — hangup (iteracja 25): `apps/backend/src/calls/hangup-message.ts` — czysty builder
+  akcji AMI `Redirect` do kontekstu `hangup` (ekstensja `s` = `Hangup()`; standardowy wzorzec Asterisk —
+  AMI nie ma akcji `Hangup`) + `hangup-service.ts` (`HangupService.hangup`, best-effort — wyjątek gaszony, AGENTS.md)
+  + `rest/hangup-controller.ts` (zod; `channel` wymagane) + trasa `POST /api/v1/calls/hangup` w
+  `RestServer`/`Application`; kontekst dialplanu `[hangup]` w `infrastructure/asterisk/extensions.conf`.
+  8 testów (2 budowniczy + 2 serwis + 3 HTTP przez kontroler + 1 e2e przez fake AMI TCP na localhost);
+  live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 157/157 zielone; frontend 4/4 bez zmian.
 - Podgląd aktywnych rozmów (iteracja 24): `apps/backend/src/rest/active-calls-query-service.ts` — czyste zapytanie
   do `asterisk_events` (okno `unique_id`: DialStart/DialBegin bez DialEnd/DialHangup po nich) +
   `rest/active-calls-controller.ts` (zod, filtr kanału + limit; kontroler = tylko transport) +

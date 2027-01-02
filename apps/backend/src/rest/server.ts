@@ -13,6 +13,7 @@ import type { RedirectController } from './redirect-controller.js';
 import type { StopRecordingController } from './stop-recording-controller.js';
 import type { PauseQueueController } from './pause-queue-controller.js';
 import type { ActiveCallsController } from './active-calls-controller.js';
+import type { HangupController } from './hangup-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -32,6 +33,7 @@ export class RestServer {
     private readonly stopRecordingController?: StopRecordingController,
     private readonly pauseQueueController?: PauseQueueController,
     private readonly activeCallsController?: ActiveCallsController,
+    private readonly hangupController?: HangupController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -101,6 +103,10 @@ export class RestServer {
     }
     if (this.activeCallsController && url.pathname === '/api/v1/calls/active' && req.method === 'GET') {
       await this.activeCallsController.listActive(req, res);
+      return;
+    }
+    if (this.hangupController && url.pathname === '/api/v1/calls/hangup' && req.method === 'POST') {
+      await this.hangupController.hangup(req, res);
       return;
     }
     res.writeHead(404, { 'Content-Type': 'application/json' });
