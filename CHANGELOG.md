@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 ### Added
+- Miesięczny trend wskaźnika odebrań answer rate (iteracja 62): `monthlyAnswerRateQuerySchema` (zod;
+  `queue`/`from`/`to` opcjonalne) + `monthly-answer-rate-query-service.ts` (tylko odczyt
+  `queue_call_reports JOIN queues`, `GROUP BY month` — szeregowy podział miesięczny z
+  wskaźnikiem answerRate = answered/total (0 gdy w danym miesiącu brak rozmów);
+  komplementuje `GET /api/v1/reports/answer-rate-trend` (dzienny szereg), `GET /api/v1/reports/monthly`
+  (podział liczników) oraz `GET /api/v1/reports/answer-rate`; best-effort — błąd zapytania
+  zwraca pustą serię, nie przerywa rozmów, AGENTS.md) + `monthly-answer-rate-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/monthly-answer-rate` w `RestServer`/`Application`. 6 testów (1 HTTP przez
+  prawdziwy serwer + 1 SQL/parametryzacja + 1 zakres from/to z GROUP BY month + 1 brak filtrów +
+  1 walidacja 400 + 1 best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 354/354 zielone; frontend bez zmian (typecheck czysty).
+### Added
 - Dzienny trend wskaźnika odebrań answer rate (iteracja 61): `answerRateTrendQuerySchema` (zod;
   `queue`/`from`/`to` opcjonalne) + `answer-rate-trend-query-service.ts` (tylko odczyt
   `queue_call_reports JOIN queues`, `GROUP BY occurred_at::date` — szeregowy podział dzienny z

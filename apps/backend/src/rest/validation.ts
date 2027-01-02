@@ -265,3 +265,11 @@ export const answerRateTrendQuerySchema = z.object({
 });
 
 export type AnswerRateTrendQuery = z.infer<typeof answerRateTrendQuerySchema>;
+
+export const monthlyAnswerRateQuerySchema = z.object({
+  queue: z.string().min(1).max(128).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export type MonthlyAnswerRateQuery = z.infer<typeof monthlyAnswerRateQuerySchema>;

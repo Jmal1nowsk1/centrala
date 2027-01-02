@@ -1,6 +1,18 @@
-# PROJECT_STATUS — stan na 2027-01-02 (iteracja 61)
+# PROJECT_STATUS — stan na 2027-01-02 (iteracja 62)
 
 ## Zrobione (zweryfikowane)
+- Etap 1 (miesięczny trend wskaźnika odebrań answer rate, iteracja 62): `rest/validation.ts`
+  (`monthlyAnswerRateQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+  `rest/monthly-answer-rate-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
+  `GROUP BY month` — szeregowy podział miesięczny z wskaźnikiem answerRate =
+  answered/total (0 gdy w danym miesiącu brak rozmów); komplementuje
+  `GET /api/v1/reports/answer-rate-trend` (dzienny szereg) i `GET /api/v1/reports/monthly`
+  (podział liczników answered/abandoned/other); best-effort — błąd zapytania zwraca pustą serię,
+  rozmowy nietknięte, AGENTS.md) + `rest/monthly-answer-rate-controller.ts` (zod) +
+  trasa `GET /api/v1/reports/monthly-answer-rate` w `RestServer`/`Application`. 6 testów (1 HTTP przez
+  prawdziwy serwer + 1 SQL/parametryzacja + 1 zakres from/to z GROUP BY month + 1 brak filtrów +
+  walidacja 400 + best-effort przy awarii bazy). Live na żywym Asterisku: SKIP — nie zaliczone.
+  Łącznie 354/354 zielone (frontend bez zmian, typecheck czysty).
 - Etap 1 (dzienny trend wskaźnika odebrań answer rate, iteracja 61): `rest/validation.ts`
   (`answerRateTrendQuerySchema`; `queue`/`from`/`to` opcjonalne) +
   `rest/answer-rate-trend-query-service.ts` (tylko odczyt `queue_call_reports JOIN queues`,
