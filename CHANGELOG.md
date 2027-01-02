@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- Opcjonalny flag `paused` przy dodawaniu członka kolejki (iteracja 35): `addQueueMemberBodySchema` (zod;
+  `paused` opcjonalny) + `AddQueueMemberInput.paused` + INSERT z kolumną `paused` (domyślnie false) —
+  wyłącznie przyszłe rozmowy, best-effort (AGENTS.md). 1 nowy test serwisu; istniejący test INSERT
+  zaktualizowany o kolumnę `paused`. Live na żywym Asterisku: SKIP — nie zaliczone. Łącznie 213/213 zielone;
+  frontend 4/4 bez zmian.
 - Paginacja członków kolejki `offset` (iteracja 34): `GET /api/v1/queues/members?offset=N` — `queueMembersQuerySchema`
   w `validation.ts` otrzymuje `offset` (int >= 0, domyślnie 0), `QueueMembersQueryService.listMembers` buduje
   `LIMIT $x OFFSET $y` (parametryzowane, tylko odczyt — nie dotyka trwających rozmów, AGENTS.md) +

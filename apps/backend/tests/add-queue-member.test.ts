@@ -55,13 +55,20 @@ function controllerWithPool(pool: unknown): AddQueueMemberController {
   );
 }
 
-test('AddQueueMemberService: znana kolejka → INSERT do queue_members (parametryzowany SQL)', async () => {
+test('AddQueueMemberService: znana kolejka → INSERT do queue_members (parametryzowany SQL, paused domyślnie false)', async () => {
   const pool = new FakePool([{ id: 7 }]);
   const result = await new AddQueueMemberService(pool).addMember({ queue: 'callcenter-queue', endpoint: 'PJSIP/103' });
   assert.equal(result.ok, true);
   assert.equal(result.queue, 'callcenter-queue');
-  assert.match(pool.lastSql, /INSERT INTO queue_members/);
-  assert.deepEqual(pool.lastParams.map(String), ['7', 'PJSIP/103']);
+  assert.match(pool.lastSql, /INSERT INTO queue_members \(queue_id, endpoint, paused\)/);
+  assert.deepEqual(pool.lastParams.map(String), ['7', 'PJSIP/103', 'false']);
+});
+
+test('AddQueueMemberService: paused:true → kolumna paused dostaje true (flaga wstrzymania, iteracja 35)', async () => {
+  const pool = new FakePool([{ id: 7 }]);
+  const result = await new AddQueueMemberService(pool).addMember({ queue: 'callcenter-queue', endpoint: 'PJSIP/103', paused: true });
+  assert.equal(result.ok, true);
+  assert.equal(pool.lastParams[2], true);
 });
 
 test('AddQueueMemberService: nieznana kolejka → ok:false (queue_not_found), bez insertu', async () => {

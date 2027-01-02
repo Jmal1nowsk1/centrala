@@ -9,6 +9,7 @@
 export interface AddQueueMemberInput {
   queue: string;
   endpoint: string;
+  paused?: boolean | undefined;
 }
 
 export interface AddQueueMemberResult {
@@ -34,9 +35,10 @@ export class AddQueueMemberService {
       if (queueId === undefined) {
         return { ok: false, queue: input.queue, endpoint: input.endpoint, reason: 'queue_not_found' };
       }
-      await this.pool.query('INSERT INTO queue_members (queue_id, endpoint) VALUES ($1, $2)', [
+      await this.pool.query('INSERT INTO queue_members (queue_id, endpoint, paused) VALUES ($1, $2, $3)', [
         queueId,
         input.endpoint,
+        input.paused ?? false,
       ]);
       return { ok: true, queue: input.queue, endpoint: input.endpoint };
     } catch {

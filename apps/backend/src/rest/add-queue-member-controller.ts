@@ -6,6 +6,7 @@ import type { AddQueueMemberService } from '../queues/add-queue-member-service.j
 export const addQueueMemberBodySchema = z.object({
   queue: z.string().min(1).max(128),
   endpoint: z.string().min(1).max(128),
+  paused: z.boolean().optional(),
 });
 
 export type AddQueueMemberBody = z.infer<typeof addQueueMemberBodySchema>;
