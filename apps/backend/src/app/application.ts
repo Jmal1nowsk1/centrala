@@ -31,6 +31,8 @@ import { RecordingController } from '../rest/recording-controller.js';
 import { RecordingService } from '../recording/recording-service.js';
 import { StopRecordingController } from '../rest/stop-recording-controller.js';
 import { StopRecordingService } from '../recording/stop-recording-service.js';
+import { PauseQueueController } from '../rest/pause-queue-controller.js';
+import { PauseQueueService } from '../queues/pause-queue-service.js';
 import { RedirectController } from '../rest/redirect-controller.js';
 import { RedirectService } from '../calls/redirect-service.js';
 import { IvrNavigationService } from '../ivr/ivr-navigation-service.js';
@@ -165,6 +167,8 @@ export class Application {
       new RedirectController(new RedirectService(this.ami)),
       // Zatrzymanie nagrywania: AMI Action: StopMixMonitor (best-effort, AGENTS.md).
       new StopRecordingController(new StopRecordingService(this.ami)),
+      // Wstrzymanie/wznowienie kolejki: AMI Action: QueuePause (best-effort, AGENTS.md).
+      new PauseQueueController(new PauseQueueService(this.ami)),
     );
   }
 
