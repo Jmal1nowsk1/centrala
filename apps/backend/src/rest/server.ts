@@ -38,6 +38,7 @@ import type { MonthlyReportController } from './monthly-report-controller.js';
 import type { WeeklyReportController } from './weekly-report-controller.js';
 import type { QuarterlyReportController } from './quarterly-report-controller.js';
 import type { YearlyReportController } from './yearly-report-controller.js';
+import type { DayOfWeekReportController } from './day-of-week-report-controller.js';
 
 /**
  * Serwer HTTP = tylko transport. Trasowanie do kontrolera (transport-only per AGENTS.md).
@@ -82,6 +83,7 @@ export class RestServer {
     private readonly weeklyReportController?: WeeklyReportController,
     private readonly quarterlyReportController?: QuarterlyReportController,
     private readonly yearlyReportController?: YearlyReportController,
+    private readonly dayOfWeekReportController?: DayOfWeekReportController,
   ) {}
 
   async start(port: number, host = '127.0.0.1'): Promise<http.Server> {
@@ -167,6 +169,10 @@ export class RestServer {
     }
     if (this.yearlyReportController && url.pathname === '/api/v1/reports/yearly' && req.method === 'GET') {
       await this.yearlyReportController.listYearlyReports(req, res);
+      return;
+    }
+    if (this.dayOfWeekReportController && url.pathname === '/api/v1/reports/day-of-week' && req.method === 'GET') {
+      await this.dayOfWeekReportController.listDayOfWeekReports(req, res);
       return;
     }
     if (this.softphoneController && url.pathname === '/api/v1/sip/register' && req.method === 'POST') {

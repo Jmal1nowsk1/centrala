@@ -326,6 +326,20 @@ Telefonia żyje w Asterisku (dialplan, app_queue, MixMonitor); Node tylko steruj
           best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
           Łącznie 299/299 zielone.
 
+   - [x] Podział statystyki raportów według dnia tygodnia (iteracja 53): `validation.ts`
+          (`dayOfWeekReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
+          `rest/day-of-week-report-query-service.ts` (tylko odczyt: `queue_call_reports JOIN queues`,
+          `GROUP BY to_char(occurred_at AT TIME ZONE 'UTC', 'Day')` — podział po dniach tygodnia Mon–Sun
+          z licznikami answered/abandoned/other; komplementuje dzienny `GET /api/v1/reports/daily`,
+          godzinowy `GET /api/v1/reports/hourly`, miesięczny `GET /api/v1/reports/monthly`,
+          tygodniowy `GET /api/v1/reports/weekly`, kwartalny `GET /api/v1/reports/quarterly` i roczny
+          `GET /api/v1/reports/yearly`; best-effort — błąd zapytania zwraca pustą listę, nie przerywa
+          rozmów, AGENTS.md) + `rest/day-of-week-report-controller.ts` (zod) +
+          trasa `GET /api/v1/reports/day-of-week` w `RestServer`/`Application`;
+          5 testów (1 HTTP przez prawdziwy serwer + 1 SQL/parametryzacja + 1 brak filtrów + walidacja 400 +
+          best-effort przy awarii bazy); live na żywym Asterisku: SKIP — nie zaliczone.
+          Łącznie 304/304 zielone.
+
  - [x] Dzienny podział statystyki raportów (iteracja 47): `validation.ts`
          (`dailyReportQuerySchema`; `queue`/`from`/`to` opcjonalne) +
          `rest/daily-report-query-service.ts` (tylko odczyt: `queue_call_reports JOIN queues`,
